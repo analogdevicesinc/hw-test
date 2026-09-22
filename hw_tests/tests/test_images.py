@@ -117,13 +117,13 @@ def test_get_br2_dtb_narrowed_by_needs(tmp_path):
 def test_get_br2_emmc_selects_debug_file_from_bundle(tmp_path):
     debug = tmp_path / "debug"
     debug.mkdir()
-    _make_files(debug, ["emmc.img.gz"])
+    _make_files(debug, ["emmc.img"])
     d = tmp_path
     gh = _gh_run("analogdevicesinc/br2-external", BR2_RUN, d)
     imgs = Images({"name": "adsp/test", "needs": ["sc598", "ezkit"]}, gh)
-    assert imgs.get("emmc").name == "emmc.img.gz"
+    assert imgs.get("emmc").name == "emmc.img"
     assert imgs.get("emmc").parent == debug
-    assert imgs.artifact_path("emmc") == "debug/emmc.img.gz"
+    assert imgs.artifact_path("emmc") == "debug/emmc.img"
     gh.download.assert_called_with("adi_sc598_ezkit_defconfig")
 
 

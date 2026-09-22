@@ -42,17 +42,17 @@ def _get(port, path):
 
 def test_exporter_http_server_serves_files_at_requested_paths(resource, tmp_path):
     kernel = tmp_path / "Image"
-    emmc = tmp_path / "emmc.img.gz"
+    emmc = tmp_path / "emmc.img"
     kernel.write_bytes(b"kernel")
     emmc.write_bytes(b"emmc")
 
     with exporter_http_server(
         resource,
-        {kernel.name: kernel, "debug/emmc.img.gz": emmc},
+        {kernel.name: kernel, "debug/emmc.img": emmc},
     ) as (directory, port):
         assert directory.startswith("/var/tmp/hw-test-http.")
         assert _get(port, "Image") == b"kernel"
-        assert _get(port, "debug/emmc.img.gz") == b"emmc"
+        assert _get(port, "debug/emmc.img") == b"emmc"
         assert not (Path(directory) / "Image").is_symlink()
 
     assert not Path(directory).exists()
@@ -62,19 +62,19 @@ def test_exporter_http_server_serves_files_at_requested_paths(resource, tmp_path
 def test_exporter_http_server_rejects_paths_outside_root(resource, remote_path):
     with pytest.raises(
         ValueError, match="below the server root"
-    ), exporter_http_server(resource, {remote_path: Path("emmc.img.gz")}):
+    ), exporter_http_server(resource, {remote_path: Path("emmc.img")}):
         pass
 
 
 def test_exporter_http_server_rejects_duplicate_normalized_paths(resource, tmp_path):
-    image = tmp_path / "emmc.img.gz"
+    image = tmp_path / "emmc.img"
     image.write_bytes(b"emmc")
 
     with pytest.raises(
         ValueError, match="duplicate HTTP path"
     ), exporter_http_server(
         resource,
-        {"debug/emmc.img.gz": image, "debug/./emmc.img.gz": image},
+        {"debug/emmc.img": image, "debug/./emmc.img": image},
     ):
         pass
 
