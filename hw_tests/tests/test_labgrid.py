@@ -259,3 +259,91 @@ def test_labgrid_client_fails_with_a_lab_error_when_no_place_is_usable(monkeypat
         "2 labgrid place(s) match needs ['sc598', 'ezlite'], but each misses a resource or "
         "has one that is not available. See labgrid-client -p <place> show."
     )
+
+
+
+def _workflow_client(monkeypatch, env):
+    """Return a client whose labgrid user is configured from ``env`` only."""
+
+    monkeypatch.setattr("hw_tests.labgrid.environ", env)
+    client = object.__new__(LabgridClient)
+    client._configure_identity()
+    return client
+
+
+def _acquire_client(monkeypatch, places, events, acquire, attempt="1"):
+    """Return a client of run 100 with a fake labgrid session.
+
+    The client selected the first of ``places``. ``acquire`` is called with the
+    name of the place to acquire.
+    """
+
+    class FakeLoop:
+        def run_until_complete(self, result):
+            return result
+
+    def start_session(coordinator, extra):
+        session = SimpleNamespace(
+            args=extra["args"],
+            loop=FakeLoop(),
+            gethostname=lambda: "runner-host",
+            getuser=lambda: client._workflow_owner,
+            get_place=lambda name: places[name],
+            get_acquired_place=lambda name: places[name],
+            _get_target=lambda place: SimpleNamespace(cleanup=lambda: None),
+            acquire=lambda: acquire(session.args.place),
+            release_from=lambda: events.append(("release_from", session.args.acquired)),
+            release=lambda: events.append(("release", session.args.place)),
+            stop=lambda: None,
+            close=lambda: None,
+        )
+        return session
+
+    env = {"GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": attempt}
+    client = _workflow_client(monkeypatch, env)
+    client.coordinator = "coordinator.example:20408"
+    client.place = next(iter(places))
+    monkeypatch.setattr("hw_tests.labgrid.start_session", start_session)
+    monkeypatch.setattr(client, "_configure_ssh", lambda *args: None)
+    return client
+
+
+def test_labgrid_client_takes_over_with_release_from(monkeypatch):
+    """Release a place of an earlier attempt only if that attempt still has it."""
+
+    events = []
+    previous = "runner-host/labgrid-client-100-1"
+    places = {"board": SimpleNamespace(name="board", acquired=previous)}
+
+    def acquire(name):
+        events.append(("acquire", name))
+
+    client = _acquire_client(monkeypatch, places, events, acquire, attempt="2")
+    with client.acquire():
+        pass
+
+    assert events == [
+        ("release_from", previous),
+        ("acquire", "board"),
+        ("release", "board"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("acquired", "expected"),
+    [
+        ("runner-host/labgrid-client-100-1", True),
+        ("runner-host/labgrid-client-100-2", False),
+        ("runner-host/labgrid-client-100-3", False),
+        ("runner-host/labgrid-client-1000-1", False),
+    ],
+)
+def test_labgrid_client_takes_over_only_earlier_attempts(
+    monkeypatch, acquired, expected
+):
+    """Take over places of earlier attempts of the run only."""
+
+    env = {"GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": "2"}
+    client = _workflow_client(monkeypatch, env)
+
+    assert client._is_previous_workflow_owner(acquired) is expected

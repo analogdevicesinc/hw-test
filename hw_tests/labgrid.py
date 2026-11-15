@@ -6,6 +6,7 @@ matches the ``needs`` of the test, acquires it, configures SSH, and releases.
 
 
 import logging
+import re
 import subprocess
 from argparse import Namespace
 from contextlib import contextmanager
@@ -73,10 +74,9 @@ class LabgridClient:
         if "LG_USERNAME" in environ or "GITHUB_RUN_ID" not in environ:
             return
 
-        self._workflow_owner = (
-            f"labgrid-client-{environ['GITHUB_RUN_ID']}-"
-            f"{environ.get('GITHUB_RUN_ATTEMPT', '1')}"
-        )
+        self._run_id = environ["GITHUB_RUN_ID"]
+        self._run_attempt = int(environ.get("GITHUB_RUN_ATTEMPT", "1"))
+        self._workflow_owner = f"labgrid-client-{self._run_id}-{self._run_attempt}"
         environ["LG_USERNAME"] = self._workflow_owner
 
     def _is_previous_workflow_owner(self, acquired):
@@ -84,11 +84,10 @@ class LabgridClient:
             return False
 
         acquired_user = acquired.rsplit("/", maxsplit=1)[-1]
-        prefix = self._workflow_owner.rsplit("-", maxsplit=1)[0]
-        return acquired_user == prefix or (
-            acquired_user.startswith(f"{prefix}-")
-            and acquired_user != self._workflow_owner
+        match = re.fullmatch(
+            rf"labgrid-client-{self._run_id}-(\d+)", acquired_user
         )
+        return match is not None and int(match.group(1)) < self._run_attempt
 
     def _resolve_coordinator(self):
         coordinator = self.context.get("labgrid_coordinator") or environ.get(
@@ -240,7 +239,8 @@ class LabgridClient:
                 session.check_matches(place)
             else:
                 if self._is_previous_workflow_owner(place.acquired):
-                    session.loop.run_until_complete(session.release())
+                    session.args.acquired = place.acquired
+                    session.loop.run_until_complete(session.release_from())
                 session.loop.run_until_complete(session.acquire())
                 acquired = True
 
