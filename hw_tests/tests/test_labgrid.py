@@ -134,6 +134,7 @@ def test_labgrid_client_selects_configured_place_without_local_env_file(
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("LG_COORDINATOR", "coordinator.example:20408")
+    monkeypatch.delenv("GITHUB_RUN_ID", raising=False)
     monkeypatch.setattr("hw_tests.labgrid.start_session", lambda coordinator: session)
 
     client = LabgridClient({"needs": ["sc598", "ezkit"]})
@@ -299,7 +300,7 @@ def _acquire_client(monkeypatch, places, events, acquire, attempt="1"):
         )
         return session
 
-    env = {"GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": attempt}
+    env = {"GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": attempt, "JOB_CHECK_RUN_ID": "8"}
     client = _workflow_client(monkeypatch, env)
     client.coordinator = "coordinator.example:20408"
     client.place = next(iter(places))
@@ -312,7 +313,7 @@ def test_labgrid_client_takes_over_with_release_from(monkeypatch):
     """Release a place of an earlier attempt only if that attempt still has it."""
 
     events = []
-    previous = "runner-host/labgrid-client-100-1"
+    previous = "runner-host/labgrid-client-100-1-7"
     places = {"board": SimpleNamespace(name="board", acquired=previous)}
 
     def acquire(name):
@@ -332,18 +333,44 @@ def test_labgrid_client_takes_over_with_release_from(monkeypatch):
 @pytest.mark.parametrize(
     ("acquired", "expected"),
     [
-        ("runner-host/labgrid-client-100-1", True),
-        ("runner-host/labgrid-client-100-2", False),
-        ("runner-host/labgrid-client-100-3", False),
-        ("runner-host/labgrid-client-1000-1", False),
+        ("runner-host/labgrid-client-100-1-7", True),
+        ("runner-host/labgrid-client-100-2-7", False),
+        ("runner-host/labgrid-client-100-3-7", False),
+        ("runner-host/labgrid-client-1000-1-7", False),
     ],
 )
 def test_labgrid_client_takes_over_only_earlier_attempts(
     monkeypatch, acquired, expected
 ):
-    """Take over places of earlier attempts of the run only."""
+    """Take over places of earlier attempts of the run, not of its other jobs."""
 
-    env = {"GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": "2"}
+    env = {"GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": "2", "JOB_CHECK_RUN_ID": "8"}
     client = _workflow_client(monkeypatch, env)
 
     assert client._is_previous_workflow_owner(acquired) is expected
+
+
+def test_labgrid_client_identity_is_per_job(monkeypatch):
+    """Jobs of one run that run at the same time get different labgrid users."""
+
+    owners = []
+    for job in ("7", "8"):
+        env = {"GITHUB_RUN_ID": "100", "GITHUB_RUN_ATTEMPT": "2", "JOB_CHECK_RUN_ID": job}
+        owner = _workflow_client(monkeypatch, env)._workflow_owner
+        owners.append(owner)
+
+        # A later client of the same job finds LG_USERNAME already set.
+        assert env["LG_USERNAME"] == owner
+        assert _workflow_client(monkeypatch, env)._workflow_owner == owner
+
+    assert owners == ["labgrid-client-100-2-7", "labgrid-client-100-2-8"]
+
+
+def test_labgrid_client_keeps_a_custom_lg_username(monkeypatch):
+    """Do not override LG_USERNAME when the user set it."""
+
+    env = {"GITHUB_RUN_ID": "100", "JOB_CHECK_RUN_ID": "7", "LG_USERNAME": "someone"}
+    client = _workflow_client(monkeypatch, env)
+
+    assert client._workflow_owner is None
+    assert env["LG_USERNAME"] == "someone"
