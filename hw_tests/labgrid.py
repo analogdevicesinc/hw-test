@@ -50,7 +50,8 @@ class LabgridClient:
     ``LabError``.
 
     In GitHub Actions, the labgrid user is set to
-    ``labgrid-client-<run id>-<attempt>``, so places left acquired by a
+    ``labgrid-client-<run id>-<attempt>-<job check run id>``, so jobs that run
+    at the same time get different users, and places left acquired by a
     previous attempt of the same run can be taken over.
 
     :param context: Test context.
@@ -71,13 +72,20 @@ class LabgridClient:
 
     def _configure_identity(self):
         self._workflow_owner = None
-        if "LG_USERNAME" in environ or "GITHUB_RUN_ID" not in environ:
+        if "GITHUB_RUN_ID" not in environ:
             return
 
         self._run_id = environ["GITHUB_RUN_ID"]
         self._run_attempt = int(environ.get("GITHUB_RUN_ATTEMPT", "1"))
-        self._workflow_owner = f"labgrid-client-{self._run_id}-{self._run_attempt}"
-        environ["LG_USERNAME"] = self._workflow_owner
+        owner = (
+            f"labgrid-client-{self._run_id}-{self._run_attempt}-"
+            f"{environ['JOB_CHECK_RUN_ID']}"
+        )
+        if environ.get("LG_USERNAME", owner) != owner:
+            return
+
+        self._workflow_owner = owner
+        environ["LG_USERNAME"] = owner
 
     def _is_previous_workflow_owner(self, acquired):
         if self._workflow_owner is None or not acquired:
@@ -85,7 +93,7 @@ class LabgridClient:
 
         acquired_user = acquired.rsplit("/", maxsplit=1)[-1]
         match = re.fullmatch(
-            rf"labgrid-client-{self._run_id}-(\d+)", acquired_user
+            rf"labgrid-client-{self._run_id}-(\d+)-\d+", acquired_user
         )
         return match is not None and int(match.group(1)) < self._run_attempt
 

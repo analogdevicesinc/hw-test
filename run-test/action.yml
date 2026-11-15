@@ -46,6 +46,7 @@ runs:
         venv: ${{ steps.install.outputs.venv }}
         tests: ${{ steps.install.outputs.tests }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
+        JOB_CHECK_RUN_ID: ${{ job.check_run_id }}
       run: |
         # Run test
         source "$venv/bin/activate"
