@@ -182,14 +182,14 @@ def test_labgrid_client_selects_configured_place_without_local_env_file(
         tags={"board": "sc598", "kind": "ezkit"},
         acquired=None,
         matches=[],
-        get_config=dict,
+        get_remote_place_config=dict,
     )
     place = SimpleNamespace(
         name="MUN-01-SC598_EZKIT-02",
         tags={"board": "sc598", "kind": "ezkit"},
         acquired=None,
         matches=[],
-        get_config=lambda: {"drivers": [{"SSHDriver": {"name": "ssh"}}]},
+        get_remote_place_config=lambda: {"drivers": [{"SSHDriver": {"name": "ssh"}}]},
     )
     session = SimpleNamespace(
         resources={},
@@ -286,7 +286,7 @@ def _place(name, *matches):
         tags={"board": "sc598", "kind": "ezlite"},
         acquired=None,
         matches=[ResourceMatch.fromstr(match) for match in matches],
-        get_config=lambda: {"drivers": [{"SSHDriver": {"name": "ssh"}}]},
+        get_remote_place_config=lambda: {"drivers": [{"SSHDriver": {"name": "ssh"}}]},
     )
 
 
