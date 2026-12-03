@@ -1,11 +1,10 @@
 import pytest
 
-from hw_tests.labgrid import LabgridClient
+from hw_tests.labgrid import LabgridClient, exporter_resource, exporter_run
 
 
 @pytest.mark.smoke
 def test_smoke(context):
     client = LabgridClient(context)
     with client.acquire() as target:
-        ssh = target.get_driver("SSHDriver")
-        ssh.run_check("true")
+        exporter_run(exporter_resource(target), "true")

@@ -163,6 +163,11 @@ Create the directories used by labgrid:
    sudo install -d -o labgrid -g labgrid -m 0755 /home/labgrid/.config/systemd/user
    sudo install -d -o labgrid -g labgrid -m 0755 /home/labgrid/.local/bin
    sudo install -d -o labgrid -g labgrid -m 0755 /home/labgrid/.local/share
+   sudo install -d -o labgrid -g labgrid -m 1777 /var/cache/labgrid
+
+Tests upload files to ``/var/cache/labgrid/<user>/`` as ``labgrid-client``,
+with one directory per client user, so the cache must be writable by everyone
+with the sticky bit set.
 
 Install Labgrid
 +++++++++++++++

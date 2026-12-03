@@ -61,7 +61,7 @@ On the hardware host:
      sudo -u labgrid-client test -r /dev/ttyUSB0 && echo client-can-read
      sudo -u labgrid-client test -w /dev/ttyUSB0 && echo client-can-write
 
-* Confirm ``/var/cache/labgrid`` exists and is writable by the ``labgrid`` group.
+* Confirm ``/var/cache/labgrid`` exists and is writable by ``labgrid-client``.
 
 A client cannot see resources from an exporter that did not start. Fix the
 service first. See :ref:`set-up-a-hardware-host`.
