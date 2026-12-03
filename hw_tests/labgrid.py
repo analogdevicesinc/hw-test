@@ -6,7 +6,7 @@ matches the ``needs`` of the test, acquires it, configures SSH, and releases.
 
 
 import logging
-import shlex
+import subprocess
 from argparse import Namespace
 from contextlib import contextmanager
 from os import environ
@@ -15,8 +15,12 @@ from time import monotonic, sleep
 from urllib.parse import urlsplit
 
 import pytest
+from labgrid.driver.exception import ExecutionError
 from labgrid.exceptions import NoResourceFoundError
 from labgrid.remote.client import start_session
+from labgrid.resource.common import NetworkResource
+from labgrid.util.helper import processwrapper
+from labgrid.util.managedfile import ManagedFile
 from labgrid.util.ssh import sshmanager
 
 from hw_tests.github import GitHub
@@ -274,24 +278,55 @@ def _place_usable(session, place):
     return True
 
 
+_START_HTTP_SERVER = (
+    'nohup python3 -m http.server --bind 0.0.0.0 --directory "$1" "$2" '
+    '>"$1/http.log" 2>&1 </dev/null & echo $! >"$1/http.pid"; '
+    'sleep 1; kill -0 "$(cat "$1/http.pid")" || { cat "$1/http.log"; exit 1; }'
+)
+_STOP_HTTP_SERVER = 'kill "$(cat "$1/http.pid")" 2>/dev/null; rm -rf "$1"'
+_FREE_PORT = (
+    "import socket; sock = socket.socket(); sock.bind(('', 0)); "
+    "print(sock.getsockname()[1])"
+)
+
+
+def exporter_run(resource, *command):
+    """Run ``command`` on the host providing ``resource``.
+
+    :param resource: Labgrid resource, e.g. ``openocd.interface``.
+    :returns: The output, without leading and trailing whitespace.
+    """
+    output = processwrapper.check_wrapped_output(resource, list(command))
+    return output.decode(errors="replace").strip()
+
+
+def exporter_resource(target):
+    """Return a resource of ``target`` that is provided by an exporter.
+
+    :raises LookupError: ``target`` has no such resource.
+    """
+    for resource in target.resources:
+        if isinstance(resource, NetworkResource):
+            return resource
+    raise LookupError("no resource provided by an exporter")
+
+
 @contextmanager
-def exporter_http_server(ssh, files):
-    """Serve files over HTTP from a remote host.
+def exporter_http_server(resource, files):
+    """Serve files over HTTP from the host providing ``resource``.
 
-    Copies ``files`` to a temporary directory on the host, starts
-    ``python3 -m http.server`` on a free port, and removes everything on exit.
+    Transfers ``files`` with labgrid, copies them to a temporary directory on
+    the host, starts ``python3 -m http.server`` on a free port, and removes
+    everything on exit. Files that labgrid has already transferred are not
+    sent again.
 
-    :param ssh: Labgrid ``SSHDriver`` of the host.
+    :param resource: Labgrid resource on the host, e.g. ``openocd.interface``.
     :param files: Maps paths relative to the HTTP root to local files.
     :returns: Context manager yielding ``(directory, port)``, the remote
         directory and the HTTP port.
     """
-    directory = ssh.run_check("mktemp -d /var/tmp/hw-test-http.XXXXXX")[0].strip()
+    directory = exporter_run(resource, "mktemp", "-d", "/var/tmp/hw-test-http.XXXXXX")
     assert directory.startswith("/var/tmp/hw-test-http."), f"unexpected dir: {directory}"
-
-    directory_q = shlex.quote(directory)
-    pid_file = shlex.quote(f"{directory}/http.pid")
-    log_file = shlex.quote(f"{directory}/http.log")
 
     try:
         remote_paths = set()
@@ -310,26 +345,20 @@ def exporter_http_server(ssh, files):
                 raise ValueError(f"duplicate HTTP path: {remote_path}")
             remote_paths.add(remote_path)
 
+            managed = ManagedFile(str(source), resource)
+            managed.sync_to_resource()
             remote_file = PurePosixPath(directory) / remote_path
             if remote_file.parent != PurePosixPath(directory):
-                remote_parent = str(remote_file.parent)
-                ssh.run_check(f"mkdir -p {shlex.quote(remote_parent)}")
-            ssh.put(str(source), str(remote_file))
+                exporter_run(resource, "mkdir", "-p", str(remote_file.parent))
+            exporter_run(resource, "cp", managed.get_remote_path(), str(remote_file))
 
-        port = ssh.run_check(
-            "python3 -c "
-            "'import socket; "
-            "sock = socket.socket(); "
-            "sock.bind((\"\", 0)); "
-            "print(sock.getsockname()[1])'"
-        )[0].strip()
+        port = exporter_run(resource, "python3", "-c", _FREE_PORT)
         assert port.isdigit(), f"unexpected HTTP port: {port}"
 
-        ssh.run_check(
-            "nohup python3 -m http.server --bind 0.0.0.0 "
-            f"--directory {directory_q} {port} >{log_file} 2>&1 </dev/null & "
-            f"echo $! > {pid_file} && sleep 1 && kill -0 $(cat {pid_file}) || (cat {log_file}; exit 1)"
-        )
+        exporter_run(resource, "sh", "-c", _START_HTTP_SERVER, "sh", directory, port)
         yield directory, port
     finally:
-        ssh.run(f"kill $(cat {pid_file}) 2>/dev/null; rm -rf {directory_q}")
+        try:
+            exporter_run(resource, "sh", "-c", _STOP_HTTP_SERVER, "sh", directory)
+        except (subprocess.CalledProcessError, ExecutionError) as error:
+            logger.warning("could not clean up %s: %s", directory, error)

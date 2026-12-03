@@ -24,7 +24,6 @@ def test_uboot_version(context):
     with client.acquire() as target:
         spi_boot = target.get_driver("DigitalOutputProtocol", name="spi_boot")
         power = target.get_driver("PowerProtocol")
-        ssh = target.get_driver("SSHDriver")
         openocd = target.get_driver("OpenOCDDriver", activate=False)
         uboot_driver = target.get_driver("UBootDriver", name="uboot", activate=False)
         console = uboot_driver.console
@@ -33,7 +32,7 @@ def test_uboot_version(context):
         power.cycle()
 
         files = {"u-boot-spl": spl, "u-boot": uboot_image}
-        with exporter_http_server(ssh, files) as (directory, _):
+        with exporter_http_server(openocd.interface, files) as (directory, _):
             target.activate(console)
             target.activate(openocd)
             try:

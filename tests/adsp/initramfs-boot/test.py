@@ -25,7 +25,6 @@ def test_initramfs_boot(context):
     with client.acquire() as target:
         spi_boot = target.get_driver("DigitalOutputProtocol", name="spi_boot")
         power = target.get_driver("PowerProtocol")
-        ssh = target.get_driver("SSHDriver")
         openocd = target.get_driver("OpenOCDDriver", activate=False)
         uboot_driver = target.get_driver("UBootDriver", name="uboot", activate=False)
         console = uboot_driver.console
@@ -40,7 +39,7 @@ def test_initramfs_boot(context):
             images.artifact_path("dtb"): devicetree,
             images.artifact_path("rootfs"): ramdisk,
         }
-        with exporter_http_server(ssh, files) as (directory, port):
+        with exporter_http_server(openocd.interface, files) as (directory, port):
             target.activate(console)
             target.activate(openocd)
             try:
