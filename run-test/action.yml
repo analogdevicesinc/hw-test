@@ -28,10 +28,16 @@ runs:
         python3 -m venv $venv
         source "$venv/bin/activate"
         pip3 install "$GITHUB_ACTION_PATH/..[test]"
-        name=$(echo "$set" | jq -r '.name')
-        [ -n "$tests" ] && [ -f "$tests/${name}/requirements.txt" ] && pip install -r "$tests/${name}/requirements.txt" || :
 
         echo "tests=$tests" >> "$GITHUB_OUTPUT"
+
+        [ -n "$tests" ] || \
+          tests=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb")).get("tool", {}).get("pytest", {}).get("ini_options", {}).get("hw_tests_dir", "tests"))')
+        for name in $(echo "$set" | jq -r 'if type == "array" then .[].name else .name end'); do
+          if [ -f "$tests/$name/requirements.txt" ]; then
+            pip install -r "$tests/$name/requirements.txt"
+          fi
+        done
 
     - name: Run test
       shell: bash
