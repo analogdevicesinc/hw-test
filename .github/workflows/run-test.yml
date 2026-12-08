@@ -10,6 +10,11 @@ on:
         required: true
         default: '{ "name": "demo/linux-iio-dac" }'
         type: string
+      repository:
+        description: "Tests repository"
+        required: false
+        type: string
+        default: ""
   workflow_call:
     inputs:
       set:
@@ -19,6 +24,10 @@ on:
         required: false
         type: string
         default: ${{ vars.RUNNER_HW_TEST }}
+      repository:
+        required: false
+        type: string
+        default: ""
 
 
 jobs:
@@ -32,10 +41,17 @@ jobs:
       actions: read
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
+      if: inputs.repository != ''
+      with:
+        repository: ${{ inputs.repository }}
+
+    - uses: actions/checkout@v7
       with:
         repository: 'analogdevicesinc/hw-test'
+        path: hw-test
 
-    - uses: ./run-test
+    - uses: ./hw-test/run-test
       with:
         set: ${{ inputs.set }}
+        workspace: ${{ inputs.repository != '' }}

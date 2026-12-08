@@ -1,10 +1,10 @@
 from pathlib import Path
 
-from hw_tests.context import build_context, parse_set_env, test_name
-from hw_tests.github import GitHub
-from hw_tests.labgrid import LabError
-from hw_tests.logging import install_pytest_log_redaction
-from hw_tests.ssh_config import ssh_config_path
+from .context import build_context, parse_set_env, test_name
+from .github import GitHub
+from .labgrid import LabError
+from .logging import install_pytest_log_redaction
+from .ssh_config import ssh_config_path
 
 
 def pytest_exception_interact(node, call, report):
@@ -36,6 +36,14 @@ def pytest_runtest_makereport(item, call):
     """Surface a lab problem that skipped a test as a GitHub Actions warning annotation."""
     if call.excinfo is not None and isinstance(call.excinfo.value, LabError):
         GitHub.annotate("warning", str(call.excinfo.value), title=f"Lab problem in {item.nodeid}")
+
+
+def pytest_addoption(parser):
+    parser.addini("hw_tests_dir", "Tests root, relative to the rootdir.", default="tests")
+
+
+def _tests_dir(config):
+    return config.rootpath / config.getini("hw_tests_dir")
 
 
 def pytest_configure(config):
@@ -71,7 +79,7 @@ def pytest_collection_modifyitems(config, items):
     for item in items:
         test_dir = Path(item.fspath).parent
         try:
-            name = test_name(test_dir)
+            name = test_name(test_dir, _tests_dir(config))
         except ValueError:
             deselected.append(item)
             continue
@@ -91,7 +99,10 @@ def pytest_generate_tests(metafunc):
         return
 
     test_dir = Path(metafunc.definition.fspath).parent
-    context = build_context(test_dir, parse_set_env())
+    tests_dir = _tests_dir(metafunc.config)
+    if not test_dir.resolve().is_relative_to(tests_dir.resolve()):
+        return
+    context = build_context(test_dir, parse_set_env(), tests_dir)
 
     needs = context.get("needs")
     if not needs:

@@ -36,6 +36,46 @@ Call the reusable workflow with one test context:
        with:
          set: '{"name": "adsp/smoke"}'
 
+Run tests from your repository
+------------------------------
+
+Tests may live outside the ``hw-test`` repository. Set ``inputs.repository`` to
+the repository with tests:
+
+.. code:: yaml
+
+   jobs:
+     hardware-test:
+       permissions:
+         id-token: write
+         contents: read
+         actions: read
+       uses: analogdevicesinc/hw-test/.github/workflows/run-test.yml@main
+       with:
+         repository: ${{ github.repository }}
+         set: '{"name": "my-board/smoke"}'
+
+The repository's ``pyproject.toml`` needs to inherit some ``hw-test``
+properties, see :ref:`run-a-test-out-of-tree`. Alternatively, use the composite
+action directly, with ``workspace: true`` to run the tests of the current
+workspace repository:
+
+.. code:: yaml
+
+   jobs:
+     hardware-test:
+       runs-on: ${{ fromJSON(vars.RUNNER_HW_TEST) }}
+       permissions:
+         id-token: write
+         contents: read
+         actions: read
+       steps:
+       - uses: actions/checkout@v7
+       - uses: analogdevicesinc/hw-test/run-test@main
+         with:
+           workspace: true
+           set: '{"name": "my-board/smoke"}'
+
 Run more than one test
 ----------------------
 
