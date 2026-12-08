@@ -1,13 +1,7 @@
-import importlib.util
 import subprocess
-from pathlib import Path
 from types import SimpleNamespace
 
-_spec = importlib.util.spec_from_file_location(
-    "hw_test_conftest", Path(__file__).parents[2] / "tests" / "conftest.py"
-)
-conftest = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(conftest)
+from hw_tests import pytest_plugin
 
 
 def _annotation(monkeypatch, capsys, error, crash_message):
@@ -20,7 +14,7 @@ def _annotation(monkeypatch, capsys, error, crash_message):
             value=error, typename=type(error).__name__, exconly=lambda: crash_message
         )
     )
-    conftest.pytest_exception_interact(node, call, report)
+    pytest_plugin.pytest_exception_interact(node, call, report)
     return capsys.readouterr().out
 
 
@@ -47,9 +41,9 @@ def test_lab_problem_annotation_is_a_warning(monkeypatch, capsys):
 
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     item = SimpleNamespace(nodeid="tests/x/test.py::test_x")
-    call = SimpleNamespace(excinfo=SimpleNamespace(value=conftest.LabError("No labgrid place matches needs.")))
+    call = SimpleNamespace(excinfo=SimpleNamespace(value=pytest_plugin.LabError("No labgrid place matches needs.")))
 
-    conftest.pytest_runtest_makereport(item, call)
+    pytest_plugin.pytest_runtest_makereport(item, call)
 
     assert capsys.readouterr().out == (
         "\n::warning title=Lab problem in tests/x/test.py%3A%3Atest_x::No labgrid place matches needs.\n"

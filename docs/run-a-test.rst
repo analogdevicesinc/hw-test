@@ -62,6 +62,80 @@ Some tests have extra Python requirements. Install them before running:
    $ python3 -m pip install -r tests/adsp/u-boot/requirements.txt
    $ set='{"name": "adsp/u-boot"}' pytest -vvv
 
+.. _run-a-test-out-of-tree:
+
+Run from another repository
+---------------------------
+
+Repositories may ship their own hardware tests. At the ``pyproject.toml``,
+depend on ``hw-test``:
+
+.. tab-set::
+
+   .. tab-item:: Python Package
+
+      .. code:: toml
+
+         [project.optional-dependencies]
+         hw-test = [
+             "hw-tests @ git+https://github.com/analogdevicesinc/hw-test.git",
+         ]
+
+      .. shell::
+
+         $ pip3 install ".[hw-test]"
+
+      For a repository that is already a Python project.
+
+   .. tab-item:: Standalone
+
+      .. code:: toml
+
+         [dependency-groups]
+         hw-test = [
+             "hw-tests @ git+https://github.com/analogdevicesinc/hw-test.git",
+         ]
+
+      .. shell::
+
+         $ pip3 install --group hw-test
+
+
+      For any repository that is not a python project.
+
+And inherit the ``hw-test`` pytest configuration:
+
+.. code:: toml
+
+   [tool.pytest.ini_options]
+   addopts = [
+       "-ra",
+       "--import-mode=importlib",
+       "-p",
+       "hw_tests.pytest_plugin"
+   ]
+   log_format = "%(levelname)-7.7s %(name)s: %(message)s"
+   log_cli_format = "%(levelname)-7.7s %(name)s: %(message)s"
+
+   python_files = ["test.py", "test_*.py"]
+   testpaths = ["tests"]
+
+To run a test:
+
+.. shell::
+
+   $ tree -L 4 .
+     .
+     ├── pyproject.toml
+     ├── tests
+     │   ├── my-board/smoke
+     │   └── ...
+     └── ...
+   $ set='{"name": "my-board/smoke"}' pytest
+
+Test names are relative to ``./tests`` by default, overwrite with the
+``hw_tests_dir`` option.
+
 Choose a specific board
 -----------------------
 

@@ -72,19 +72,19 @@ def parse_set_env():
     return parsed
 
 
-def test_name(test_dir: Path) -> str:
-    """Derive the test name from its directory relative to tests/."""
-    return str(test_dir.resolve().relative_to(Path(__file__).resolve().parent.parent / "tests"))
+def test_name(test_dir: Path, tests_dir: Path) -> str:
+    """Derive the test name from its directory relative to ``tests_dir``."""
+    return str(test_dir.resolve().relative_to(tests_dir.resolve()))
 
 
-def build_context(test_dir: Path, overrides: list[dict]) -> dict:
+def build_context(test_dir: Path, overrides: list[dict], tests_dir: Path) -> dict:
     """Return the context of the test in ``test_dir``.
 
-    Merges, in order: the test name, the test ``config.toml``, and the first
-    override whose ``name`` matches the test (or has no ``name``). ``needs``
-    is always a list.
+    Merges, in order: the test name and ``tests_dir``, the test
+    ``config.toml``, and the first override whose ``name`` matches the test
+    (or has no ``name``). ``needs`` is always a list.
     """
-    name = test_name(test_dir)
+    name = test_name(test_dir, tests_dir)
 
     config_path = test_dir / "config.toml"
     if config_path.exists():
@@ -93,7 +93,7 @@ def build_context(test_dir: Path, overrides: list[dict]) -> dict:
     else:
         meta = {}
 
-    context = {"name": name}
+    context = {"name": name, "tests_dir": str(tests_dir.resolve())}
     context = deep_merge(context, meta)
 
     override = {}

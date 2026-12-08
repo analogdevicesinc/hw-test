@@ -5,6 +5,9 @@ inputs:
     # { "name": "adsp/bootstrap", "target": "..." }
     description: "Test set"
     default: ""
+  workspace:
+    description: "Run the tests from runner workspace"
+    default: "false"
   github-token:
     description: "GitHub Token"
     default: ${{ github.token }}
@@ -16,30 +19,35 @@ runs:
       shell: bash
       env:
         set: ${{ inputs.set }}
+        tests: ${{ inputs.workspace != 'true' && format('{0}/../tests', github.action_path) || '' }}
+      id: install
       run: |
         # Install test dependencies
         venv=$(mktemp -dt hw-test.XXX)
-        echo "venv=$venv" >> "$GITHUB_ENV"
-
+        echo "venv=$venv" >> "$GITHUB_OUTPUT"
         python3 -m venv $venv
         source "$venv/bin/activate"
-        pip3 install -e '.[test]'
+        pip3 install "$GITHUB_ACTION_PATH/..[test]"
         name=$(echo "$set" | jq -r '.name')
-        [ -f "tests/${name}/requirements.txt" ] && pip install -r "tests/${name}/requirements.txt" || :
+        [ -n "$tests" ] && [ -f "$tests/${name}/requirements.txt" ] && pip install -r "$tests/${name}/requirements.txt" || :
+
+        echo "tests=$tests" >> "$GITHUB_OUTPUT"
 
     - name: Run test
       shell: bash
       env:
         set: ${{ inputs.set }}
+        venv: ${{ steps.install.outputs.venv }}
+        tests: ${{ steps.install.outputs.tests }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
       run: |
         # Run test
         source "$venv/bin/activate"
-        pytest --log-level=CONSOLE --log-cli-level=CONSOLE
+        pytest --log-level=CONSOLE --log-cli-level=CONSOLE $tests
 
     - name: Clean-up
       shell: bash
       if: always()
       run: |
         # Clean-up
-        rm -rf "$venv"
+        rm -rf "${{ steps.install.outputs.venv }}"

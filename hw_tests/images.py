@@ -79,7 +79,7 @@ class Images:
         name = self.context.get("name", "")
         category = name.split("/", 1)[0]
         assert category, f"cannot resolve test category from name {name!r}"
-        return TESTS_DIR / category / "artifacts.toml"
+        return Path(self.context.get("tests_dir", TESTS_DIR)) / category / "artifacts.toml"
 
     def _load(self):
         if self._descriptor is None:
