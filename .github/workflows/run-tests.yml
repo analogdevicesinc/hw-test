@@ -43,5 +43,7 @@ jobs:
       matrix:
         test: ${{ fromJson(needs.collect.outputs.tests) }}
     uses: ./.github/workflows/run-test.yml
+    secrets:
+      LG_COORDINATOR: ${{ secrets.LG_COORDINATOR }}
     with:
       set: ${{ toJson(matrix.test) }}

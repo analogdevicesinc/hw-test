@@ -33,6 +33,8 @@ Call the reusable workflow with one test context:
          contents: read
          actions: read
        uses: analogdevicesinc/hw-test/.github/workflows/run-test.yml@main
+       secrets:
+         LG_COORDINATOR: ${{ secrets.LG_COORDINATOR }}
        with:
          set: '{"name": "adsp/smoke"}'
 
@@ -51,6 +53,8 @@ the repository with tests:
          contents: read
          actions: read
        uses: analogdevicesinc/hw-test/.github/workflows/run-test.yml@main
+       secrets:
+         LG_COORDINATOR: ${{ secrets.LG_COORDINATOR }}
        with:
          repository: ${{ github.repository }}
          set: '{"name": "my-board/smoke"}'
@@ -69,6 +73,8 @@ workspace repository:
          id-token: write
          contents: read
          actions: read
+       env:
+         LG_COORDINATOR: ${{ secrets.LG_COORDINATOR }}
        steps:
        - uses: actions/checkout@v7
        - uses: analogdevicesinc/hw-test/run-test@main
@@ -90,6 +96,8 @@ To run multiple tests in one job, pass an array of test contexts:
         contents: read
         actions: read
       uses: analogdevicesinc/hw-test/.github/workflows/run-test.yml@main
+      secrets:
+        LG_COORDINATOR: ${{ secrets.LG_COORDINATOR }}
       with:
         set: >
           [
@@ -116,6 +124,8 @@ To isolate tests in separate jobs, use a matrix:
           - name: "feature/new"
           - name: "something/test"
       uses: analogdevicesinc/hw-test/.github/workflows/run-test.yml@main
+      secrets:
+        LG_COORDINATOR: ${{ secrets.LG_COORDINATOR }}
       with:
         set: ${{ toJson(matrix.test) }}
 
@@ -151,6 +161,8 @@ For a workflow run triggered by the 'workflow_run' event, use:
         contents: read
         actions: read
       uses: analogdevicesinc/hw-test/.github/workflows/run-test.yml@main
+      secrets:
+        LG_COORDINATOR: ${{ secrets.LG_COORDINATOR }}
       with:
         set: >
           {
@@ -182,6 +194,8 @@ If using a workflow-dispatch event, pass ``workflow_run_url`` as an input:
         contents: read
         actions: read
       uses: analogdevicesinc/hw-test/.github/workflows/run-test.yml@main
+      secrets:
+        LG_COORDINATOR: ${{ secrets.LG_COORDINATOR }}
       with:
         set: >
           {
