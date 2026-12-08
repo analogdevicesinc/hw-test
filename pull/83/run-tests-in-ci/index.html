@@ -95,8 +95,8 @@
         <nav>
           <ul>
 <li><a class="reference internal" href="#">Run tests in CI</a><ul>
-<li><a class="reference internal" href="#run-tests-from-a-workflow">Run tests from a workflow</a></li>
-<li><a class="reference internal" href="#run-tests-from-your-repository">Run tests from your repository</a><ul>
+<li><a class="reference internal" href="#run-tests-from-a-workflow">Run tests from a workflow</a><ul>
+<li><a class="reference internal" href="#run-tests-from-your-repository">Run tests from your repository</a></li>
 <li><a class="reference internal" href="#run-more-than-one-test">Run more than one test</a></li>
 <li><a class="reference internal" href="#workflow-run">Workflow run</a></li>
 </ul>
@@ -195,9 +195,8 @@ secret and expose it as an environment variable.</p>
 <span class="w">      </span><span class="nt">set</span><span class="p">:</span><span class="w"> </span><span class="s">'{"name":</span><span class="nv"> </span><span class="s">"adsp/smoke"}'</span>
 </pre></div>
 </div>
-</section>
 <section id="run-tests-from-your-repository">
-<h2>Run tests from your repository<a class="headerlink" href="#run-tests-from-your-repository" title="Link to this heading"></a></h2>
+<h3>Run tests from your repository<a class="headerlink" href="#run-tests-from-your-repository" title="Link to this heading"></a></h3>
 <p>Tests may live outside the <code class="docutils literal notranslate"><span class="pre">hw-test</span></code> repository. Set <code class="docutils literal notranslate"><span class="pre">inputs.repository</span></code> to
 the repository with tests:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">jobs</span><span class="p">:</span>
@@ -235,6 +234,7 @@ workspace repository:</p>
 <span class="w">        </span><span class="nt">set</span><span class="p">:</span><span class="w"> </span><span class="s">'{"name":</span><span class="nv"> </span><span class="s">"my-board/smoke"}'</span>
 </pre></div>
 </div>
+</section>
 <section id="run-more-than-one-test">
 <h3>Run more than one test<a class="headerlink" href="#run-more-than-one-test" title="Link to this heading"></a></h3>
 <p>To run multiple tests in one job, pass an array of test contexts:</p>
