@@ -8,8 +8,8 @@
 
     <title>Run a test &#8212; Hardware Test  documentation</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=7db40558" />
-    <script async="async" src="../_static/app.umd.js?v=2fe15c61"></script>
+    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=ee5f9556" />
+    <script async="async" src="../_static/app.umd.js?v=caf7608a"></script>
     <link rel="index" title="Index" href="../genindex/" />
     <link rel="search" title="Search" href="../search/" />
     <link rel="next" title="Write a test" href="../write-a-test/" />
@@ -97,6 +97,7 @@
 <li><a class="reference internal" href="#">Run a test</a><ul>
 <li><a class="reference internal" href="#set-up-your-environment">Set up your environment</a></li>
 <li><a class="reference internal" href="#run-one-test">Run one test</a></li>
+<li><a class="reference internal" href="#run-from-another-repository">Run from another repository</a></li>
 <li><a class="reference internal" href="#choose-a-specific-board">Choose a specific board</a></li>
 <li><a class="reference internal" href="#run-against-local-build-files">Run against local build files</a></li>
 <li><a class="reference internal" href="#do-not-run-the-whole-suite-while-bringing-up-a-setup">Do not run the whole suite while bringing up a setup</a></li>
@@ -242,6 +243,75 @@ board-specific configuration file is needed.</p>
 </pre></div>
 </div>
 <div class="clear-left"></div></div></div></section>
+<section id="run-from-another-repository">
+<span id="run-a-test-out-of-tree"></span><h2>Run from another repository<a class="headerlink" href="#run-from-another-repository" title="Link to this heading"></a></h2>
+<p>Repositories may ship their own hardware tests. At the <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>,
+depend on <code class="docutils literal notranslate"><span class="pre">hw-test</span></code>:</p>
+<div class="tab-set docutils"><input checked="checked" id="tab-item-e99e621d79039f7cb4f0c772f6efff6b592e8752-0" name="tab-set-e99e621d79039f7cb4f0c772f6efff6b592e8752" type="radio"></input><label class="tab-label" for="tab-item-e99e621d79039f7cb4f0c772f6efff6b592e8752-0">Python Package</label><div class="tab-content docutils"><div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[project.optional-dependencies]</span>
+<span class="n">hw-test</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"hw-tests @ git+https://github.com/analogdevicesinc/hw-test.git"</span><span class="p">,</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<div class="code-shell"><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip3<span class="w"> </span>install<span class="w"> </span><span class="s2">".[hw-test]"</span>
+</pre></div>
+</div>
+<div class="clear-left"></div></div></div><p>For a repository that is already a Python project.</p>
+</div><input id="tab-item-e99e621d79039f7cb4f0c772f6efff6b592e8752-1" name="tab-set-e99e621d79039f7cb4f0c772f6efff6b592e8752" type="radio"></input><label class="tab-label" for="tab-item-e99e621d79039f7cb4f0c772f6efff6b592e8752-1">Standalone</label><div class="tab-content docutils"><div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[dependency-groups]</span>
+<span class="n">hw-test</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"hw-tests @ git+https://github.com/analogdevicesinc/hw-test.git"</span><span class="p">,</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<div class="code-shell"><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip3<span class="w"> </span>install<span class="w"> </span>--group<span class="w"> </span>hw-test
+</pre></div>
+</div>
+<div class="clear-left"></div></div></div><p>For any repository that is not a python project.</p>
+</div></div><p>And inherit the <code class="docutils literal notranslate"><span class="pre">hw-test</span></code> pytest configuration:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[tool.pytest.ini_options]</span>
+<span class="n">addopts</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"-ra"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"--import-mode=importlib"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"-p"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"hw_tests.pytest_plugin"</span>
+<span class="p">]</span>
+<span class="n">log_format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"%(levelname)-7.7s %(name)s: %(message)s"</span>
+<span class="n">log_cli_format</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"%(levelname)-7.7s %(name)s: %(message)s"</span>
+
+<span class="n">python_files</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"test.py"</span><span class="p">,</span><span class="w"> </span><span class="s2">"test_*.py"</span><span class="p">]</span>
+<span class="n">testpaths</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"tests"</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>To run a test:</p>
+<div class="code-shell"><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tree<span class="w"> </span>-L<span class="w"> </span><span class="m">4</span><span class="w"> </span>.
+</pre></div>
+</div>
+<div class="clear-left"></div></div><div><div class="no-select highlight-text notranslate"><div class="highlight"><pre><span></span> .
+ ├── pyproject.toml
+ ├── tests
+ │   ├── my-board/smoke
+ │   └── ...
+ └── ...
+</pre></div>
+</div>
+<div class="clear-left"></div></div><div><div class="no-select float-left highlight-default notranslate"><div class="highlight"><pre><span></span>~$
+</pre></div>
+</div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">set</span><span class="o">=</span><span class="s1">'{"name": "my-board/smoke"}'</span><span class="w"> </span>pytest
+</pre></div>
+</div>
+<div class="clear-left"></div></div></div><p>Test names are relative to <code class="docutils literal notranslate"><span class="pre">./tests</span></code> by default, overwrite with the
+<code class="docutils literal notranslate"><span class="pre">hw_tests_dir</span></code> option.</p>
+</section>
 <section id="choose-a-specific-board">
 <h2>Choose a specific board<a class="headerlink" href="#choose-a-specific-board" title="Link to this heading"></a></h2>
 <p>By default <code class="docutils literal notranslate"><span class="pre">hw-test</span></code> runs the test on the first free

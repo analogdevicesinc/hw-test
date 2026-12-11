@@ -8,8 +8,8 @@
 
     <title>Run tests in CI &#8212; Hardware Test  documentation</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=7db40558" />
-    <script async="async" src="../_static/app.umd.js?v=2fe15c61"></script>
+    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=ee5f9556" />
+    <script async="async" src="../_static/app.umd.js?v=caf7608a"></script>
     <link rel="index" title="Index" href="../genindex/" />
     <link rel="search" title="Search" href="../search/" />
     <link rel="next" title="Set up a hardware host" href="../set-up-a-hardware-host/" />
@@ -96,6 +96,7 @@
           <ul>
 <li><a class="reference internal" href="#">Run tests in CI</a><ul>
 <li><a class="reference internal" href="#run-tests-from-a-workflow">Run tests from a workflow</a><ul>
+<li><a class="reference internal" href="#run-tests-from-your-repository">Run tests from your repository</a></li>
 <li><a class="reference internal" href="#run-more-than-one-test">Run more than one test</a></li>
 <li><a class="reference internal" href="#workflow-run">Workflow run</a></li>
 </ul>
@@ -188,10 +189,52 @@ secret and expose it as an environment variable.</p>
 <span class="w">      </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
 <span class="w">      </span><span class="nt">actions</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
 <span class="w">    </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">analogdevicesinc/hw-test/.github/workflows/run-test.yml@main</span>
+<span class="w">    </span><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">LG_COORDINATOR</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.LG_COORDINATOR }}</span>
 <span class="w">    </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">set</span><span class="p">:</span><span class="w"> </span><span class="s">'{"name":</span><span class="nv"> </span><span class="s">"adsp/smoke"}'</span>
 </pre></div>
 </div>
+<section id="run-tests-from-your-repository">
+<h3>Run tests from your repository<a class="headerlink" href="#run-tests-from-your-repository" title="Link to this heading"></a></h3>
+<p>Tests may live outside the <code class="docutils literal notranslate"><span class="pre">hw-test</span></code> repository. Set <code class="docutils literal notranslate"><span class="pre">inputs.repository</span></code> to
+the repository with tests:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">jobs</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">hardware-test</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">permissions</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">id-token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">write</span>
+<span class="w">      </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
+<span class="w">      </span><span class="nt">actions</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
+<span class="w">    </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">analogdevicesinc/hw-test/.github/workflows/run-test.yml@main</span>
+<span class="w">    </span><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">LG_COORDINATOR</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.LG_COORDINATOR }}</span>
+<span class="w">    </span><span class="nt">with</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">repository</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ github.repository }}</span>
+<span class="w">      </span><span class="nt">set</span><span class="p">:</span><span class="w"> </span><span class="s">'{"name":</span><span class="nv"> </span><span class="s">"my-board/smoke"}'</span>
+</pre></div>
+</div>
+<p>The repository’s <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> needs to inherit some <code class="docutils literal notranslate"><span class="pre">hw-test</span></code>
+properties, see <a class="reference internal" href="../run-a-test/#run-a-test-out-of-tree"><span class="std std-ref">Run from another repository</span></a>. Alternatively, use the composite
+action directly, with <code class="docutils literal notranslate"><span class="pre">workspace:</span> <span class="pre">true</span></code> to run the tests of the current
+workspace repository:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">jobs</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">hardware-test</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ fromJSON(vars.RUNNER_HW_TEST) }}</span>
+<span class="w">    </span><span class="nt">permissions</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">id-token</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">write</span>
+<span class="w">      </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
+<span class="w">      </span><span class="nt">actions</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
+<span class="w">    </span><span class="nt">env</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">LG_COORDINATOR</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.LG_COORDINATOR }}</span>
+<span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v7</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">analogdevicesinc/hw-test/run-test@main</span>
+<span class="w">      </span><span class="nt">with</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">workspace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">        </span><span class="nt">set</span><span class="p">:</span><span class="w"> </span><span class="s">'{"name":</span><span class="nv"> </span><span class="s">"my-board/smoke"}'</span>
+</pre></div>
+</div>
+</section>
 <section id="run-more-than-one-test">
 <h3>Run more than one test<a class="headerlink" href="#run-more-than-one-test" title="Link to this heading"></a></h3>
 <p>To run multiple tests in one job, pass an array of test contexts:</p>
@@ -202,6 +245,8 @@ secret and expose it as an environment variable.</p>
 <span class="w">     </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
 <span class="w">     </span><span class="nt">actions</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
 <span class="w">   </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">analogdevicesinc/hw-test/.github/workflows/run-test.yml@main</span>
+<span class="w">   </span><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">     </span><span class="nt">LG_COORDINATOR</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.LG_COORDINATOR }}</span>
 <span class="w">   </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">     </span><span class="nt">set</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
 <span class="w">       </span><span class="no">[</span>
@@ -226,6 +271,8 @@ secret and expose it as an environment variable.</p>
 <span class="w">       </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"feature/new"</span>
 <span class="w">       </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"something/test"</span>
 <span class="w">   </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">analogdevicesinc/hw-test/.github/workflows/run-test.yml@main</span>
+<span class="w">   </span><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">     </span><span class="nt">LG_COORDINATOR</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.LG_COORDINATOR }}</span>
 <span class="w">   </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">     </span><span class="nt">set</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ toJson(matrix.test) }}</span>
 </pre></div>
@@ -256,6 +303,8 @@ secret and expose it as an environment variable.</p>
 <span class="w">     </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
 <span class="w">     </span><span class="nt">actions</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
 <span class="w">   </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">analogdevicesinc/hw-test/.github/workflows/run-test.yml@main</span>
+<span class="w">   </span><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">     </span><span class="nt">LG_COORDINATOR</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.LG_COORDINATOR }}</span>
 <span class="w">   </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">     </span><span class="nt">set</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
 <span class="w">       </span><span class="no">{</span>
@@ -285,6 +334,8 @@ secret and expose it as an environment variable.</p>
 <span class="w">     </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
 <span class="w">     </span><span class="nt">actions</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
 <span class="w">   </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">analogdevicesinc/hw-test/.github/workflows/run-test.yml@main</span>
+<span class="w">   </span><span class="nt">secrets</span><span class="p">:</span>
+<span class="w">     </span><span class="nt">LG_COORDINATOR</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.LG_COORDINATOR }}</span>
 <span class="w">   </span><span class="nt">with</span><span class="p">:</span>
 <span class="w">     </span><span class="nt">set</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;</span>
 <span class="w">       </span><span class="no">{</span>
