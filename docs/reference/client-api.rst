@@ -42,14 +42,13 @@ Small smoke test:
 
 .. code:: python
 
-   from hw_tests.labgrid import LabgridClient
+   from hw_tests.labgrid import LabgridClient, exporter_resource, exporter_run
 
 
    def test_smoke(context):
        client = LabgridClient(context)
        with client.acquire() as target:
-           ssh = target.get_driver("SSHDriver")
-           ssh.run_check("true")
+           exporter_run(exporter_resource(target), "true")
 
 U-Boot style test:
 
@@ -75,16 +74,14 @@ and the ``tests/<category>/artifacts.toml`` descriptor work.
        with client.acquire() as target:
            spi_boot = target.get_driver("DigitalOutputProtocol", name="spi_boot")
            power = target.get_driver("PowerProtocol")
-           ssh = target.get_driver("SSHDriver")
            openocd = target.get_driver("OpenOCDDriver", activate=False)
            uboot = target.get_driver("UBootDriver", name="uboot", activate=False)
 
            spi_boot.set(False)
            power.cycle()
-           spi_boot.set(True)
 
            files = {"u-boot-spl": spl, "u-boot": uboot_image}
-           with exporter_http_server(ssh, files) as (directory, _):
+           with exporter_http_server(openocd.interface, files) as (directory, _):
                target.activate(openocd)
                try:
                    openocd.execute([f"cd {directory}", *openocd.load_commands])
@@ -94,6 +91,23 @@ and the ``tests/<category>/artifacts.toml`` descriptor work.
            target.activate(uboot)
            uboot.console.sendline("version")
            uboot.console.expect("U-Boot", timeout=30)
+
+``exporter_http_server`` serves the files from the hardware host of the given
+resource, here the one OpenOCD runs on.
+
+With a platform strategy, the test only declares the state it starts from and
+the strategy does the boot; see :ref:`write-a-test`. With the ADSP strategy,
+for example:
+
+.. code:: python
+
+   import pytest
+
+
+   @pytest.mark.state("uboot")
+   def test_uboot_version(context, adsp):
+       adsp.console.sendline("version")
+       adsp.console.expect("U-Boot", timeout=30)
 
 Test configuration
 ++++++++++++++++++
@@ -105,6 +119,9 @@ set. For example, the ``needs`` list selects compatible
 .. code:: toml
 
    needs = ["sc598", "ezkit"]
+
+A test can also override the image roles of its category in
+``[artifacts.<flavor>.<role>]`` tables; see :ref:`write-a-test`.
 
 Any context value can be overridden when triggering a test; see
 :ref:`run-a-test` for the local command-line form and :ref:`run-tests-in-ci`

@@ -40,6 +40,7 @@ latex_show_urls = 'footnote'
 
 intersphinx_mapping = {
     'labgrid': ('https://labgrid.readthedocs.io/en/latest', None),
+    'pyadi-iio': ('https://analogdevicesinc.github.io/pyadi-iio', None),
 }
 
 # -- Options for HTML output --------------------------------------------------

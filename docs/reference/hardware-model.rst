@@ -32,8 +32,8 @@ Labgrid Objects
 
 ``place config``
   The Labgrid target configuration stored on the coordinator for a place. It
-  maps matched resources to drivers such as power, serial, SSH, GPIO, OpenOCD,
-  and U-Boot. ``hw-test`` loads it automatically after acquiring the place.
+  maps matched resources to drivers such as power, serial, GPIO, OpenOCD,
+  U-Boot, and shell. ``hw-test`` loads it automatically after acquiring the place.
 
 ``tests/<name>/config.toml``
   Describes the test context. The ``needs`` list selects compatible Labgrid
@@ -81,9 +81,6 @@ or a nested ``RemotePlace`` resource:
          name: power
          bindings:
            port: power
-
-     - SSHDriver:
-         name: ssh
 
      - OpenOCDDriver:
          name: openocd
