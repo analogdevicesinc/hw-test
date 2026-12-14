@@ -187,9 +187,8 @@ matches the <code class="docutils literal notranslate"><span class="pre">needs</
 <dd><p>Select a labgrid place for a test and acquire it.</p>
 <p>The coordinator is <code class="docutils literal notranslate"><span class="pre">labgrid_coordinator</span></code> from the context or
 <code class="docutils literal notranslate"><span class="pre">LG_COORDINATOR</span></code>. The place is selected on creation: the first free
-place, by name, whose tags include all <code class="docutils literal notranslate"><span class="pre">needs</span></code> from the context and
-whose resources are all available. A need matches a tag key, a tag
-value, or, written as <code class="docutils literal notranslate"><span class="pre">key=value</span></code>, a whole tag. If <code class="docutils literal notranslate"><span class="pre">labgrid_target</span></code> is set, only that
+place, by name, whose tags include all <code class="docutils literal notranslate"><span class="pre">needs</span></code> and <code class="docutils literal notranslate"><span class="pre">capabilities</span></code>
+from the context and whose resources are all available. If <code class="docutils literal notranslate"><span class="pre">labgrid_target</span></code> is set, only that
 place is considered. If all usable places are acquired, waits up to one
 hour. If no place is usable, or none becomes free, skips the test with
 <code class="docutils literal notranslate"><span class="pre">LabError</span></code>.</p>

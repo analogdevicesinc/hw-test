@@ -252,9 +252,9 @@ labgrid-client<span class="w"> </span>-p<span class="w"> </span>MUN-01-SC598_EZK
 </div>
 <p>The tags must match the <code class="docutils literal notranslate"><span class="pre">needs</span></code> list of the tests that should run on this
 board.</p>
-<p>Tag capabilities of the slot as well, so tests that need them select only
-slots that have them. For example, when the <code class="docutils literal notranslate"><span class="pre">spi_boot</span></code> switch is wired and
-works, add <code class="docutils literal notranslate"><span class="pre">bootmode_switch=spi</span></code>; tests that flip the switch need it:</p>
+<p>Tag capabilities of the slot as well, so tests that list them in
+<code class="docutils literal notranslate"><span class="pre">capabilities</span></code> select only slots that have them. For example, when the
+<code class="docutils literal notranslate"><span class="pre">spi_boot</span></code> switch is wired and works, add <code class="docutils literal notranslate"><span class="pre">bootmode_switch</span></code>:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>labgrid-client<span class="w"> </span>-p<span class="w"> </span>MUN-01-SC598_EZKIT-02<span class="w"> </span>set-tags<span class="w"> </span><span class="nv">bootmode_switch</span><span class="o">=</span>spi
 </pre></div>
 </div>
@@ -285,9 +285,6 @@ it. Run:</p>
 <span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power</span>
 <span class="w">      </span><span class="nt">bindings</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power</span>
-
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">SSHDriver</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ssh</span>
 
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">FTDIGPIODriver</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">spi_boot</span>

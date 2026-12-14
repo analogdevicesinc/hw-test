@@ -186,8 +186,7 @@ the current <a class="reference internal" href="#hw_tests.images.Images.flavor" 
 glob), <code class="docutils literal notranslate"><span class="pre">file</span></code> (file glob inside the artifact), and optionally
 <code class="docutils literal notranslate"><span class="pre">source</span></code> (a release from the <code class="docutils literal notranslate"><span class="pre">[sources]</span></code> table).</p>
 <p>When several artifacts or files match, the ones containing all
-<code class="docutils literal notranslate"><span class="pre">needs</span></code> from the context are preferred. With needs written as
-<code class="docutils literal notranslate"><span class="pre">key=value</span></code>, only the values of <code class="xref py py-data docutils literal notranslate"><span class="pre">IMAGE_TAGS</span></code> count.</p>
+<code class="docutils literal notranslate"><span class="pre">needs</span></code> from the context are preferred.</p>
 <p>A test whose images differ from its category’s can override roles in
 the <code class="docutils literal notranslate"><span class="pre">[artifacts.&lt;flavor&gt;.&lt;role&gt;]</span></code> tables of its <code class="docutils literal notranslate"><span class="pre">config.toml</span></code>. The
 keys given there replace those of <code class="docutils literal notranslate"><span class="pre">artifacts.toml</span></code> for that role;

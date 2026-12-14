@@ -198,12 +198,24 @@ it is or which serial number it has.</p></td>
 <tr class="row-odd"><td><p>Capability tag</p></td>
 <td><p>Tag</p></td>
 <td><p>A label on a board slot describing what it is (processor family, board
-model, fixture type). A test’s <code class="docutils literal notranslate"><span class="pre">needs</span></code> list is matched against these.</p></td>
+model, fixture type) or what it provides (<code class="docutils literal notranslate"><span class="pre">bootmode_switch</span></code>). A test’s
+<code class="docutils literal notranslate"><span class="pre">needs</span></code> and <code class="docutils literal notranslate"><span class="pre">capabilities</span></code> are matched against these.</p></td>
 </tr>
 <tr class="row-even"><td><p>Driver</p></td>
 <td><p>Driver</p></td>
 <td><p>A single control on a board: power, serial console, GPIO, SSH, OpenOCD,
 or U-Boot. A test asks for a driver by its protocol.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Strategy</p></td>
+<td><p>Strategy</p></td>
+<td><p>Brings a board to a state, such as a U-Boot prompt or Linux, for a
+board family. Tests start from a state instead of booting the board
+themselves.</p></td>
+</tr>
+<tr class="row-even"><td><p>State</p></td>
+<td><p>Strategy state</p></td>
+<td><p>Where the board is when a test starts, for example <code class="docutils literal notranslate"><span class="pre">uboot</span></code> or
+<code class="docutils literal notranslate"><span class="pre">linux</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Place config</p></td>
 <td><p>Place configuration</p></td>
