@@ -286,8 +286,12 @@ sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </
 sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>labgrid<span class="w"> </span>-g<span class="w"> </span>labgrid<span class="w"> </span>-m<span class="w"> </span><span class="m">0755</span><span class="w"> </span>/home/labgrid/.config/systemd/user
 sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>labgrid<span class="w"> </span>-g<span class="w"> </span>labgrid<span class="w"> </span>-m<span class="w"> </span><span class="m">0755</span><span class="w"> </span>/home/labgrid/.local/bin
 sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>labgrid<span class="w"> </span>-g<span class="w"> </span>labgrid<span class="w"> </span>-m<span class="w"> </span><span class="m">0755</span><span class="w"> </span>/home/labgrid/.local/share
+sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>labgrid<span class="w"> </span>-g<span class="w"> </span>labgrid<span class="w"> </span>-m<span class="w"> </span><span class="m">1777</span><span class="w"> </span>/var/cache/labgrid
 </pre></div>
 </div>
+<p>Tests upload files to <code class="docutils literal notranslate"><span class="pre">/var/cache/labgrid/&lt;user&gt;/</span></code> as <code class="docutils literal notranslate"><span class="pre">labgrid-client</span></code>,
+with one directory per client user, so the cache must be writable by everyone
+with the sticky bit set.</p>
 </section>
 <section id="install-labgrid">
 <h2>Install Labgrid<a class="headerlink" href="#install-labgrid" title="Link to this heading"></a></h2>

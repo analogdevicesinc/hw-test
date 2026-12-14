@@ -205,6 +205,17 @@ model, fixture type). A test’s <code class="docutils literal notranslate"><spa
 <td><p>A single control on a board: power, serial console, GPIO, SSH, OpenOCD,
 or U-Boot. A test asks for a driver by its protocol.</p></td>
 </tr>
+<tr class="row-odd"><td><p>Strategy</p></td>
+<td><p>Strategy</p></td>
+<td><p>Brings a board to a state, such as a U-Boot prompt or Linux, for a
+board family. Tests start from a state instead of booting the board
+themselves.</p></td>
+</tr>
+<tr class="row-even"><td><p>State</p></td>
+<td><p>Strategy state</p></td>
+<td><p>Where the board is when a test starts, for example <code class="docutils literal notranslate"><span class="pre">uboot</span></code> or
+<code class="docutils literal notranslate"><span class="pre">linux</span></code>.</p></td>
+</tr>
 <tr class="row-odd"><td><p>Place config</p></td>
 <td><p>Place configuration</p></td>
 <td><p>The configuration stored on the coordinator that maps a board slot’s
