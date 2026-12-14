@@ -40,6 +40,15 @@ documentation.
      - Driver
      - A single control on a board: power, serial console, GPIO, SSH, OpenOCD,
        or U-Boot. A test asks for a driver by its protocol.
+   * - Strategy
+     - Strategy
+     - Brings a board to a state, such as a U-Boot prompt or Linux, for a
+       board family. Tests start from a state instead of booting the board
+       themselves.
+   * - State
+     - Strategy state
+     - Where the board is when a test starts, for example ``uboot`` or
+       ``linux``.
    * - Place config
      - Place configuration
      - The configuration stored on the coordinator that maps a board slot's

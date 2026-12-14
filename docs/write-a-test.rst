@@ -21,7 +21,7 @@ Check that the platform is available
 A platform is supported when at least one compatible board is available in the
 shared pool. Ask your team for the platform's capability tags and the controls
 it exposes. Common examples are ``adsp`` and ``sc598`` for board selection, and
-``ssh``, a serial console, power control, or a debugger for test operations.
+a serial console, power control, GPIO, or a debugger for test operations.
 
 If you do not know whether a board is already available, the infrastructure
 owner can check the shared pool. If it is not, see :ref:`integrate-hardware`
@@ -73,14 +73,16 @@ fails.
 
 .. code:: python
 
-   from hw_tests.labgrid import LabgridClient
+   from hw_tests.labgrid import LabgridClient, exporter_resource, exporter_run
 
 
    def test_smoke(context):
        client = LabgridClient(context)
        with client.acquire() as target:
-           ssh = target.get_driver("SSHDriver")
-           ssh.run_check("true")
+           exporter_run(exporter_resource(target), "true")
+
+``exporter_run`` runs a command on the hardware host that provides a resource
+of the board.
 
 Drivers represent capabilities attached to the board: a serial console, power
 switch, GPIO, debug probe, or SSH connection to the hardware host. Ask for a
@@ -101,6 +103,53 @@ For example, a test that controls boot mode and power might start like this:
 The board's available drivers are defined by its coordinator-side place config.
 If a driver is missing, ask the person who maintains the fixture to update it;
 the mapping is explained in :ref:`labgrid-hardware-place`.
+
+Start from a board state
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+Most tests do not care how the board boots, only that it is at a U-Boot
+prompt or running Linux. For example, a :external+pyadi-iio:doc:`pyadi-iio
+<index>` test needs Linux userspace, but how it is reached is not relevant.
+Instead of driving power, boot mode, and image
+loading in every test, a platform provides a
+:external+labgrid:doc:`Labgrid strategy <usage>` and a fixture in
+``tests/<category>/conftest.py``. The test declares the state it starts from
+and holds only what it checks:
+
+.. code:: python
+
+   import pytest
+
+
+   @pytest.mark.state("linux")
+   def test_kernel(context, adsp):
+       release = adsp.shell.run_check("uname -r")[0]
+       assert release == adsp.kernel_release
+
+The fixture downloads the images for that state before it reserves the board,
+then calls ``transition(state)`` on the strategy, which brings the board there
+through the states before it. Name the states as Labgrid's own strategies do,
+for example ``off``, ``uboot``, and ``linux``, so the tests read the same on
+every platform.
+
+Where each stage comes from, such as JTAG or SPI flash for U-Boot, or HTTP or
+eMMC for Linux, is an attribute of the strategy, not a state of its own. A test
+that needs a different source sets the attribute before the next transition.
+When the board changes state by itself, for example after an installer
+reboots it, the test records the new state with ``force(state)``, as in
+Labgrid.
+
+If the selected board slot lacks a driver the test uses, such as the
+boot-mode switch, the test is skipped as a lab problem before it changes the
+board.
+
+For a Linux shell, use the ``ShellDriver`` of the place config, activated on
+first use. A test that talks to Linux on the console itself, such as an
+installer, does not touch it.
+
+``tests/adsp/conftest.py`` is an example: the ``adsp`` fixture yields an
+``ADSPStrategy`` with the states ``off``, ``uboot``, and ``linux``, and the
+``uboot_source`` and ``linux_source`` attributes.
 
 Use build artifacts when needed
 -------------------------------
@@ -174,6 +223,21 @@ The file glob may include directories when a workflow publishes a bundle;
 ``Images.get`` returns the matching file below the extracted bundle, and
 ``Images.artifact_path`` returns its resolved path inside that bundle for
 serving it at the same HTTP path.
+
+A test whose images differ from the rest of its category overrides roles in
+its own ``config.toml``. The keys given there replace those of
+``artifacts.toml`` for that role, and a new role is added. For example,
+``adsp/initramfs-boot`` boots the debug images of a br2-external build instead
+of the bootstrap installer:
+
+.. code:: toml
+
+   [artifacts."br2-external"]
+   kernel = { file = "debug/Image" }
+   rootfs = { artifact = "*_defconfig", file = "debug/rootfs.cpio.uboot" }
+
+``Images.has(role)`` tells whether the flavor defines a role, without
+downloading.
 
 For a local run that needs artifacts, provide ``GITHUB_TOKEN`` and
 ``workflow_run_url`` as shown in :ref:`run-a-test`. Without a token, ``Images``

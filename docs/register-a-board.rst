@@ -137,9 +137,6 @@ Paste the target body below. Do not wrap it in ``targets:`` and do not add a
          bindings:
            port: power
 
-     - SSHDriver:
-         name: ssh
-
      - FTDIGPIODriver:
          name: spi_boot
          bindings:
@@ -160,6 +157,18 @@ Paste the target body below. Do not wrap it in ``targets:`` and do not add a
          prompt: "=> "
          bindings:
            console: serial
+
+     - ShellDriver:
+         name: shell
+         prompt: '(?:^|[\r\n])(?:[\w.@:~/-]+)?# '
+         login_prompt: 'login:'
+         username: root
+         login_timeout: 240
+         bindings:
+           console: serial
+
+Tests log in to Linux with the ``ShellDriver``; without one, tests that need
+a shell are skipped.
 
 Verify the board from the CLI
 +++++++++++++++++++++++++++++
