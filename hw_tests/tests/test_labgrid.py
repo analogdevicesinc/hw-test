@@ -6,6 +6,7 @@ import attr
 import pytest
 from labgrid import Target
 from labgrid.exceptions import NoResourceFoundError
+from labgrid.remote.client import ServerError
 from labgrid.remote.common import ResourceMatch
 from labgrid.resource.common import Resource
 
@@ -294,6 +295,7 @@ def _acquire_client(monkeypatch, places, events, acquire, attempt="1"):
             _get_target=lambda place: SimpleNamespace(cleanup=lambda: None),
             acquire=lambda: acquire(session.args.place),
             release_from=lambda: events.append(("release_from", session.args.acquired)),
+            sync_with_coordinator=lambda: events.append("sync"),
             release=lambda: events.append(("release", session.args.place)),
             stop=lambda: None,
             close=lambda: None,
@@ -374,3 +376,49 @@ def test_labgrid_client_keeps_a_custom_lg_username(monkeypatch):
 
     assert client._workflow_owner is None
     assert env["LG_USERNAME"] == "someone"
+
+
+def test_labgrid_client_selects_again_when_another_job_acquires_first(monkeypatch):
+    """Select another place when a job of the same run acquires it first."""
+
+    events = []
+    places = {
+        "board-1": SimpleNamespace(name="board-1", acquired=None),
+        "board-2": SimpleNamespace(name="board-2", acquired=None),
+    }
+
+    def acquire(name):
+        if name == "board-1":
+            # The other job acquires board-1 between selection and acquisition.
+            places[name].acquired = "runner-host/labgrid-client-100-1-7"
+            raise ServerError(f"Place {name} is already acquired")
+        events.append(("acquire", name))
+
+    client = _acquire_client(monkeypatch, places, events, acquire)
+    monkeypatch.setattr(client, "_resolve_place", lambda: "board-2")
+
+    with client.acquire():
+        events.append("test")
+
+    assert client.place == "board-2"
+    assert events == ["sync", ("acquire", "board-2"), "test", ("release", "board-2")]
+
+
+def test_labgrid_client_raises_acquire_errors_of_a_free_place(monkeypatch):
+    """Do not select again when the place is still free, e.g. it is reserved."""
+
+    events = []
+    places = {"board": SimpleNamespace(name="board", acquired=None)}
+
+    def acquire(name):
+        raise ServerError(f"Place {name} was not reserved for labgrid-client-100-1-8")
+
+    client = _acquire_client(monkeypatch, places, events, acquire)
+    monkeypatch.setattr(
+        client, "_resolve_place", lambda: pytest.fail("selected the place again")
+    )
+
+    with pytest.raises(ServerError, match="not reserved"), client.acquire():
+        pytest.fail("acquired the place")
+
+    assert events == ["sync"]

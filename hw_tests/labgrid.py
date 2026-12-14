@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 import pytest
 from labgrid.driver.exception import ExecutionError
 from labgrid.exceptions import NoResourceFoundError
-from labgrid.remote.client import start_session
+from labgrid.remote.client import ServerError, UserError, start_session
 from labgrid.resource.common import NetworkResource
 from labgrid.util.helper import processwrapper
 from labgrid.util.managedfile import ManagedFile
@@ -61,14 +61,11 @@ class LabgridClient:
         self.context = context
         self._configure_identity()
         self.coordinator = self._resolve_coordinator()
-        self.place = self._resolve_place()
-        GitHub.mask(self.place)
+        self._select_place()
 
         self.hosts = set()
         self.ssh_config = SSHConfig()
         self._opkssh = None
-
-        logger.info("Labgrid place: %s", self.place)
 
     def _configure_identity(self):
         self._workflow_owner = None
@@ -96,6 +93,11 @@ class LabgridClient:
             rf"labgrid-client-{self._run_id}-(\d+)-\d+", acquired_user
         )
         return match is not None and int(match.group(1)) < self._run_attempt
+
+    def _select_place(self):
+        self.place = self._resolve_place()
+        GitHub.mask(self.place)
+        logger.info("Labgrid place: %s", self.place)
 
     def _resolve_coordinator(self):
         coordinator = self.context.get("labgrid_coordinator") or environ.get(
@@ -222,54 +224,83 @@ class LabgridClient:
         Writes the SSH config for the exporter and target hosts and checks
         SSH access. On exit, cleans up the target and releases the place if
         it was acquired here.
+
+        The place is selected when the client is created, so another user can
+        acquire it before this client does. Then the place is selected again,
+        which waits if no other place is free.
         """
-        session = start_session(
-            self.coordinator,
-            extra={
-                "args": Namespace(
-                    allow_unmatched=False,
-                    initial_state=None,
-                    kick=True,
-                    place=self.place,
-                    state=None,
-                ),
-                "env": None,
-                "role": None,
-            },
-        )
-        acquired = False
-        target = None
+        while True:
+            session = start_session(
+                self.coordinator,
+                extra={
+                    "args": Namespace(
+                        allow_unmatched=False,
+                        initial_state=None,
+                        kick=True,
+                        place=self.place,
+                        state=None,
+                    ),
+                    "env": None,
+                    "role": None,
+                },
+            )
+            acquired = False
+            lost = False
+            target = None
 
-        try:
-            place = session.get_place(self.place)
-            owner = f"{session.gethostname()}/{session.getuser()}"
-            if place.acquired == owner:
-                session.check_matches(place)
-            else:
-                if self._is_previous_workflow_owner(place.acquired):
-                    session.args.acquired = place.acquired
-                    session.loop.run_until_complete(session.release_from())
-                session.loop.run_until_complete(session.acquire())
-                acquired = True
-
-            place = session.get_acquired_place(self.place)
-            target = session._get_target(place)
-            self._configure_ssh(session, place, target)
-            yield target
-        finally:
             try:
-                if target is not None:
-                    target.cleanup()
+                place = session.get_place(self.place)
+                owner = f"{session.gethostname()}/{session.getuser()}"
+                if place.acquired == owner:
+                    session.check_matches(place)
+                elif self._acquire_place(session, place, owner):
+                    acquired = True
+                else:
+                    lost = True
+
+                if not lost:
+                    place = session.get_acquired_place(self.place)
+                    target = session._get_target(place)
+                    self._configure_ssh(session, place, target)
+                    yield target
             finally:
                 try:
-                    if acquired:
-                        session.loop.run_until_complete(session.release())
+                    if target is not None:
+                        target.cleanup()
                 finally:
                     try:
-                        session.loop.run_until_complete(session.stop())
+                        if acquired:
+                            session.loop.run_until_complete(session.release())
                     finally:
-                        session.loop.run_until_complete(session.close())
-                        sshmanager.close_all()
+                        try:
+                            session.loop.run_until_complete(session.stop())
+                        finally:
+                            session.loop.run_until_complete(session.close())
+                            sshmanager.close_all()
+
+            if not lost:
+                return
+
+            logger.info("Labgrid place was acquired by another user, selecting again")
+            self._select_place()
+
+    def _acquire_place(self, session, place, owner):
+        """Acquire ``place``, taking it over from an earlier attempt of the run.
+
+        :returns: ``False`` if another user acquired the place first.
+        """
+        try:
+            if self._is_previous_workflow_owner(place.acquired):
+                session.args.acquired = place.acquired
+                session.loop.run_until_complete(session.release_from())
+            session.loop.run_until_complete(session.acquire())
+            return True
+        except (UserError, ServerError):
+            session.loop.run_until_complete(session.sync_with_coordinator())
+            acquired = session.get_place(place.name).acquired
+            if acquired in (None, owner) or self._is_previous_workflow_owner(acquired):
+                raise
+            return False
 
 
 def _place_usable(session, place):
