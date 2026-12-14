@@ -188,6 +188,37 @@ def test_role_not_available_skips(tmp_path):
         imgs.get("kernel")
 
 
+def test_has_role_by_flavor():
+    linux = Images({"name": "adsp/test"}, _gh("analogdevicesinc/linux"))
+    assert linux.has("rootfs")
+    assert not linux.has("emmc")
+    br2 = Images({"name": "adsp/test"}, _gh("analogdevicesinc/br2-external"))
+    assert br2.has("emmc")
+    assert not br2.has("rootfs")
+
+
+def test_context_overrides_roles(tmp_path):
+    for directory in ("bootstrap", "debug"):
+        (tmp_path / directory).mkdir()
+        _make_files(tmp_path / directory, ["Image", "rootfs.cpio.uboot"])
+    gh = _gh_run("analogdevicesinc/br2-external", BR2_RUN, tmp_path)
+    context = {
+        "name": "adsp/test",
+        "needs": ["sc598", "ezkit"],
+        "artifacts": {
+            "br2-external": {
+                "kernel": {"file": "debug/Image"},
+                "rootfs": {"artifact": "*_defconfig", "file": "debug/rootfs.cpio.uboot"},
+            }
+        },
+    }
+    imgs = Images(context, gh)
+    assert imgs.artifact_path("kernel") == "debug/Image"
+    assert imgs.has("rootfs")
+    assert imgs.artifact_path("rootfs") == "debug/rootfs.cpio.uboot"
+    gh.download.assert_called_with("adi_sc598_ezkit_defconfig")
+
+
 def test_shared_artifact_downloads_once(tmp_path):
     d = _make_files(tmp_path, ["u-boot-spl", "u-boot"])
     gh = _gh_run("analogdevicesinc/u-boot", ["sc598-som-ezkit-spl_defconfig"], d)
