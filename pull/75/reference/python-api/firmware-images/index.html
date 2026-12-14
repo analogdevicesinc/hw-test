@@ -97,6 +97,7 @@
 <li><a class="reference internal" href="#">Firmware Images</a><ul>
 <li><a class="reference internal" href="#hw_tests.images.Images"><code class="docutils literal notranslate"><span class="pre">Images</span></code></a><ul>
 <li><a class="reference internal" href="#hw_tests.images.Images.flavor"><code class="docutils literal notranslate"><span class="pre">Images.flavor</span></code></a></li>
+<li><a class="reference internal" href="#hw_tests.images.Images.has"><code class="docutils literal notranslate"><span class="pre">Images.has()</span></code></a></li>
 <li><a class="reference internal" href="#hw_tests.images.Images.get"><code class="docutils literal notranslate"><span class="pre">Images.get()</span></code></a></li>
 <li><a class="reference internal" href="#hw_tests.images.Images.artifact_path"><code class="docutils literal notranslate"><span class="pre">Images.artifact_path()</span></code></a></li>
 </ul>
@@ -186,6 +187,10 @@ glob), <code class="docutils literal notranslate"><span class="pre">file</span><
 <code class="docutils literal notranslate"><span class="pre">source</span></code> (a release from the <code class="docutils literal notranslate"><span class="pre">[sources]</span></code> table).</p>
 <p>When several artifacts or files match, the ones containing all
 <code class="docutils literal notranslate"><span class="pre">needs</span></code> from the context are preferred.</p>
+<p>A test whose images differ from its category’s can override roles in
+the <code class="docutils literal notranslate"><span class="pre">[artifacts.&lt;flavor&gt;.&lt;role&gt;]</span></code> tables of its <code class="docutils literal notranslate"><span class="pre">config.toml</span></code>. The
+keys given there replace those of <code class="docutils literal notranslate"><span class="pre">artifacts.toml</span></code> for that role;
+a new role is added.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -200,6 +205,14 @@ glob), <code class="docutils literal notranslate"><span class="pre">file</span><
 <dd><p>Image flavor, such as <code class="docutils literal notranslate"><span class="pre">br2-external</span></code> or <code class="docutils literal notranslate"><span class="pre">u-boot</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">flavor</span></code> from the context, else the name of the repository that
 built the images. Skips the test if neither is known.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="hw_tests.images.Images.has">
+<span class="sig-name descname"><span class="pre">has</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">role</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hw_tests.images.Images.has" title="Link to this definition"></a></dt>
+<dd><p>Return whether the current <a class="reference internal" href="#hw_tests.images.Images.flavor" title="hw_tests.images.Images.flavor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">flavor</span></code></a> defines <code class="docutils literal notranslate"><span class="pre">role</span></code>.</p>
+<p>Unlike <a class="reference internal" href="#hw_tests.images.Images.get" title="hw_tests.images.Images.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code></a>, does not download, and does not skip when the
+role is missing.</p>
 </dd></dl>
 
 <dl class="py method">
