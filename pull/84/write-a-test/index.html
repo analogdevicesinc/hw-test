@@ -221,7 +221,7 @@ that is currently free.</p>
 <p>A need matches a tag key, a tag value, or, written as <code class="docutils literal notranslate"><span class="pre">key=value</span></code>, a whole
 tag. Write the board as <code class="docutils literal notranslate"><span class="pre">key=value</span></code> when the test also needs a capability of
 the board slot, such as a wired boot-mode switch:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">needs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"board=sc598"</span><span class="p">,</span><span class="w"> </span><span class="s2">"kind=ezkit"</span><span class="p">,</span><span class="w"> </span><span class="s2">"bootmode_switch"</span><span class="p">]</span>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">needs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"board=sc598"</span><span class="p">,</span><span class="w"> </span><span class="s2">"kind=ezkit"</span><span class="p">,</span><span class="w"> </span><span class="s2">"bootmode_switch=spi"</span><span class="p">]</span>
 </pre></div>
 </div>
 <p>Images are then selected by the <code class="docutils literal notranslate"><span class="pre">board</span></code> and <code class="docutils literal notranslate"><span class="pre">kind</span></code> needs only, so the
@@ -236,16 +236,17 @@ how place tags are assigned, see <a class="reference internal" href="../integrat
 <p>Use <code class="docutils literal notranslate"><span class="pre">LabgridClient</span></code> to find and reserve a compatible board. The <code class="docutils literal notranslate"><span class="pre">with</span></code>
 block is important: it always releases the board, including when the test
 fails.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hw_tests.labgrid</span><span class="w"> </span><span class="kn">import</span> <span class="n">LabgridClient</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hw_tests.labgrid</span><span class="w"> </span><span class="kn">import</span> <span class="n">LabgridClient</span><span class="p">,</span> <span class="n">exporter_resource</span><span class="p">,</span> <span class="n">exporter_run</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_smoke</span><span class="p">(</span><span class="n">context</span><span class="p">):</span>
     <span class="n">client</span> <span class="o">=</span> <span class="n">LabgridClient</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
     <span class="k">with</span> <span class="n">client</span><span class="o">.</span><span class="n">acquire</span><span class="p">()</span> <span class="k">as</span> <span class="n">target</span><span class="p">:</span>
-        <span class="n">ssh</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">get_driver</span><span class="p">(</span><span class="s2">"SSHDriver"</span><span class="p">)</span>
-        <span class="n">ssh</span><span class="o">.</span><span class="n">run_check</span><span class="p">(</span><span class="s2">"true"</span><span class="p">)</span>
+        <span class="n">exporter_run</span><span class="p">(</span><span class="n">exporter_resource</span><span class="p">(</span><span class="n">target</span><span class="p">),</span> <span class="s2">"true"</span><span class="p">)</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">exporter_run</span></code> runs a command on the hardware host that provides a resource
+of the board.</p>
 <p>Drivers represent capabilities attached to the board: a serial console, power
 switch, GPIO, debug probe, or SSH connection to the hardware host. Ask for a
 driver by its protocol where possible, so the test does not depend on a
@@ -273,7 +274,7 @@ and holds only what it checks:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 
 
-<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">adsp_state</span><span class="p">(</span><span class="s2">"linux"</span><span class="p">)</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="s2">"linux"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">test_kernel</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="n">adsp</span><span class="p">):</span>
     <span class="n">release</span> <span class="o">=</span> <span class="n">adsp</span><span class="o">.</span><span class="n">shell</span><span class="o">.</span><span class="n">run_check</span><span class="p">(</span><span class="s2">"uname -r"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">assert</span> <span class="n">release</span> <span class="o">==</span> <span class="n">adsp</span><span class="o">.</span><span class="n">kernel_release</span>

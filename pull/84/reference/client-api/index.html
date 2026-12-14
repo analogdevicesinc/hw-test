@@ -189,14 +189,13 @@ it, configures SSH, and releases it at the end.</p>
 usable, or none becomes free within one hour, the test is skipped with a
 <code class="docutils literal notranslate"><span class="pre">LabError</span></code>.</p>
 <p>Small smoke test:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hw_tests.labgrid</span><span class="w"> </span><span class="kn">import</span> <span class="n">LabgridClient</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hw_tests.labgrid</span><span class="w"> </span><span class="kn">import</span> <span class="n">LabgridClient</span><span class="p">,</span> <span class="n">exporter_resource</span><span class="p">,</span> <span class="n">exporter_run</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_smoke</span><span class="p">(</span><span class="n">context</span><span class="p">):</span>
     <span class="n">client</span> <span class="o">=</span> <span class="n">LabgridClient</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
     <span class="k">with</span> <span class="n">client</span><span class="o">.</span><span class="n">acquire</span><span class="p">()</span> <span class="k">as</span> <span class="n">target</span><span class="p">:</span>
-        <span class="n">ssh</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">get_driver</span><span class="p">(</span><span class="s2">"SSHDriver"</span><span class="p">)</span>
-        <span class="n">ssh</span><span class="o">.</span><span class="n">run_check</span><span class="p">(</span><span class="s2">"true"</span><span class="p">)</span>
+        <span class="n">exporter_run</span><span class="p">(</span><span class="n">exporter_resource</span><span class="p">(</span><span class="n">target</span><span class="p">),</span> <span class="s2">"true"</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>U-Boot style test:</p>
@@ -246,7 +245,7 @@ for example:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
 
 
-<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">adsp_state</span><span class="p">(</span><span class="s2">"uboot"</span><span class="p">)</span>
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="s2">"uboot"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">test_uboot_version</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="n">adsp</span><span class="p">):</span>
     <span class="n">adsp</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">sendline</span><span class="p">(</span><span class="s2">"version"</span><span class="p">)</span>
     <span class="n">adsp</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">expect</span><span class="p">(</span><span class="s2">"U-Boot"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
