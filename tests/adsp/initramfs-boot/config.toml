@@ -1,1 +1,8 @@
 needs = ["sc598", "ezkit"]
+
+[artifacts."br2-external"]
+spl = { file = "debug/u-boot-spl" }
+uboot = { file = "debug/u-boot" }
+kernel = { file = "debug/Image" }
+dtb = { file = "debug/*.dtb" }
+rootfs = { artifact = "*_defconfig", file = "debug/rootfs.cpio.uboot" }
