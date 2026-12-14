@@ -98,7 +98,10 @@
 <li><a class="reference internal" href="#check-that-the-platform-is-available">Check that the platform is available</a></li>
 <li><a class="reference internal" href="#create-the-test-directory">Create the test directory</a></li>
 <li><a class="reference internal" href="#describe-the-hardware-you-need">Describe the hardware you need</a></li>
-<li><a class="reference internal" href="#write-the-test">Write the test</a></li>
+<li><a class="reference internal" href="#write-the-test">Write the test</a><ul>
+<li><a class="reference internal" href="#start-from-a-board-state">Start from a board state</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#use-build-artifacts-when-needed">Use build artifacts when needed</a><ul>
 <li><a class="reference internal" href="#resolve-artifacts-by-role-with-images">Resolve artifacts by role with <code class="docutils literal notranslate"><span class="pre">Images</span></code></a></li>
 <li><a class="reference internal" href="#mix-workflow-artifacts-with-release-assets">Mix workflow artifacts with release assets</a></li>
@@ -215,6 +218,14 @@ matches that place’s tags.</p>
 <code class="docutils literal notranslate"><span class="pre">kind=ezkit</span></code> matches this test because it has both <code class="docutils literal notranslate"><span class="pre">sc598</span></code> and <code class="docutils literal notranslate"><span class="pre">ezkit</span></code>.
 It does not matter which matching board is selected; <code class="docutils literal notranslate"><span class="pre">hw-test</span></code> reserves one
 that is currently free.</p>
+<p>A need matches a tag key, a tag value, or, written as <code class="docutils literal notranslate"><span class="pre">key=value</span></code>, a whole
+tag. Write the board as <code class="docutils literal notranslate"><span class="pre">key=value</span></code> when the test also needs a capability of
+the board slot, such as a wired boot-mode switch:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">needs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"board=sc598"</span><span class="p">,</span><span class="w"> </span><span class="s2">"kind=ezkit"</span><span class="p">,</span><span class="w"> </span><span class="s2">"bootmode_switch"</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Images are then selected by the <code class="docutils literal notranslate"><span class="pre">board</span></code> and <code class="docutils literal notranslate"><span class="pre">kind</span></code> needs only, so the
+capability does not affect which files are used.</p>
 <p>Keep <code class="docutils literal notranslate"><span class="pre">needs</span></code> about hardware capabilities, not an individual board-slot name,
 lab location, or the drivers the test will use. That lets the same test run on
 any compatible board and makes the infrastructure easier to grow. To understand
@@ -251,6 +262,41 @@ particular fixture’s implementation.</p>
 <p>The board’s available drivers are defined by its coordinator-side place config.
 If a driver is missing, ask the person who maintains the fixture to update it;
 the mapping is explained in <a class="reference internal" href="../reference/hardware-model/#labgrid-hardware-place"><span class="std std-ref">Hardware Model</span></a>.</p>
+<section id="start-from-a-board-state">
+<h3>Start from a board state<a class="headerlink" href="#start-from-a-board-state" title="Link to this heading"></a></h3>
+<p>Most tests do not care how the board boots, only that it is at a U-Boot
+prompt or running Linux. Instead of driving power, boot mode, and image
+loading in every test, a platform provides a
+<a class="icon link reference external" href="https://labgrid.readthedocs.io/en/latest/usage.html" target="_blank" title="(in labgrid v26.1)"><span class="xref std std-doc">Labgrid strategy</span></a> and a fixture in
+<code class="docutils literal notranslate"><span class="pre">tests/&lt;category&gt;/conftest.py</span></code>. The test declares the state it starts from
+and holds only what it checks:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">adsp_state</span><span class="p">(</span><span class="s2">"linux"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_kernel</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="n">adsp</span><span class="p">):</span>
+    <span class="n">release</span> <span class="o">=</span> <span class="n">adsp</span><span class="o">.</span><span class="n">shell</span><span class="o">.</span><span class="n">run_check</span><span class="p">(</span><span class="s2">"uname -r"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="n">release</span> <span class="o">==</span> <span class="n">adsp</span><span class="o">.</span><span class="n">kernel_release</span>
+</pre></div>
+</div>
+<p>The fixture downloads the images for that state before it reserves the board,
+then calls <code class="docutils literal notranslate"><span class="pre">transition(state)</span></code> on the strategy, which brings the board there
+through the states before it. Name the states as Labgrid’s own strategies do,
+for example <code class="docutils literal notranslate"><span class="pre">off</span></code>, <code class="docutils literal notranslate"><span class="pre">uboot</span></code>, and <code class="docutils literal notranslate"><span class="pre">linux</span></code>, so the tests read the same on
+every platform.</p>
+<p>Where each stage comes from, such as JTAG or SPI flash for U-Boot, or HTTP or
+eMMC for Linux, is an attribute of the strategy, not a state of its own. A test
+that needs a different source sets the attribute before the next transition.
+When the board changes state by itself, for example after an installer
+reboots it, the test records the new state with <code class="docutils literal notranslate"><span class="pre">force(state)</span></code>, as in
+Labgrid.</p>
+<p>For a Linux shell, use the <code class="docutils literal notranslate"><span class="pre">ShellDriver</span></code> of the place config, activated on
+first use. A test that talks to Linux on the console itself, such as an
+installer, does not touch it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">tests/adsp/conftest.py</span></code> is an example: the <code class="docutils literal notranslate"><span class="pre">adsp</span></code> fixture yields an
+<code class="docutils literal notranslate"><span class="pre">ADSPStrategy</span></code> with the states <code class="docutils literal notranslate"><span class="pre">off</span></code>, <code class="docutils literal notranslate"><span class="pre">uboot</span></code>, and <code class="docutils literal notranslate"><span class="pre">linux</span></code>, and the
+<code class="docutils literal notranslate"><span class="pre">uboot_source</span></code> and <code class="docutils literal notranslate"><span class="pre">linux_source</span></code> attributes.</p>
+</section>
 </section>
 <section id="use-build-artifacts-when-needed">
 <h2>Use build artifacts when needed<a class="headerlink" href="#use-build-artifacts-when-needed" title="Link to this heading"></a></h2>
@@ -288,7 +334,8 @@ was built.</p>
 <li><p>The artifact is selected from the run by matching every
 <code class="docutils literal notranslate"><span class="pre">needs</span></code> token as a case-insensitive substring of the artifact name, so
 <code class="docutils literal notranslate"><span class="pre">needs</span> <span class="pre">=</span> <span class="pre">[&quot;sc598&quot;,</span> <span class="pre">&quot;ezkit&quot;]</span></code> picks the sc598 ezkit build and rejects
-<code class="docutils literal notranslate"><span class="pre">ezlite</span></code> or <code class="docutils literal notranslate"><span class="pre">sc589</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">ezlite</span></code> or <code class="docutils literal notranslate"><span class="pre">sc589</span></code>. With needs written as <code class="docutils literal notranslate"><span class="pre">key=value</span></code>, only the
+values of <code class="docutils literal notranslate"><span class="pre">board</span></code> and <code class="docutils literal notranslate"><span class="pre">kind</span></code> are matched.</p></li>
 <li><p>Role descriptor maps each role, per flavor, to an artifact and an inner-file pattern.</p></li>
 </ol>
 <p>If a role is not defined for the detected flavor, the test is skipped rather
@@ -314,6 +361,18 @@ artifact glob (matched against the run’s artifact names) and a file glob
 <code class="docutils literal notranslate"><span class="pre">Images.get</span></code> returns the matching file below the extracted bundle, and
 <code class="docutils literal notranslate"><span class="pre">Images.artifact_path</span></code> returns its resolved path inside that bundle for
 serving it at the same HTTP path.</p>
+<p>A test whose images differ from the rest of its category overrides roles in
+its own <code class="docutils literal notranslate"><span class="pre">config.toml</span></code>. The keys given there replace those of
+<code class="docutils literal notranslate"><span class="pre">artifacts.toml</span></code> for that role, and a new role is added. For example,
+<code class="docutils literal notranslate"><span class="pre">adsp/initramfs-boot</span></code> boots the debug images of a br2-external build instead
+of the bootstrap installer:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[artifacts.</span><span class="s2">"br2-external"</span><span class="k">]</span>
+<span class="n">kernel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"debug/Image"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">rootfs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">artifact</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"*_defconfig"</span><span class="p">,</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"debug/rootfs.cpio.uboot"</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Images.has(role)</span></code> tells whether the flavor defines a role, without
+downloading or skipping.</p>
 <p>For a local run that needs artifacts, provide <code class="docutils literal notranslate"><span class="pre">GITHUB_TOKEN</span></code> and
 <code class="docutils literal notranslate"><span class="pre">workflow_run_url</span></code> as shown in <a class="reference internal" href="../run-a-test/#run-a-test"><span class="std std-ref">Run a test</span></a>. Without a token, <code class="docutils literal notranslate"><span class="pre">Images</span></code>
 falls back to files placed locally by <code class="docutils literal notranslate"><span class="pre">GitHub.download</span></code>; see
