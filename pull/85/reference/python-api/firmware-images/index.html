@@ -212,7 +212,8 @@ built the images. Skips the test if neither is known.</p>
 <dt class="sig sig-object py" id="hw_tests.images.Images.has">
 <span class="sig-name descname"><span class="pre">has</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">role</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hw_tests.images.Images.has" title="Link to this definition"></a></dt>
 <dd><p>Return whether the current <a class="reference internal" href="#hw_tests.images.Images.flavor" title="hw_tests.images.Images.flavor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">flavor</span></code></a> defines <code class="docutils literal notranslate"><span class="pre">role</span></code>.</p>
-<p>Unlike <a class="reference internal" href="#hw_tests.images.Images.get" title="hw_tests.images.Images.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code></a>, does not download and does not skip.</p>
+<p>Unlike <a class="reference internal" href="#hw_tests.images.Images.get" title="hw_tests.images.Images.get"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get()</span></code></a>, does not download, and does not skip when the
+role is missing.</p>
 </dd></dl>
 
 <dl class="py method">
