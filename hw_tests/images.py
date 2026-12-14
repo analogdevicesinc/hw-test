@@ -48,6 +48,11 @@ class Images:
     When several artifacts or files match, the ones containing all
     ``needs`` from the context are preferred.
 
+    A test whose images differ from its category's can override roles in
+    the ``[artifacts.<flavor>.<role>]`` tables of its ``config.toml``. The
+    keys given there replace those of ``artifacts.toml`` for that role;
+    a new role is added.
+
     :param context: Test context.
     :param github: :class:`~hw_tests.github.GitHub` client to download with.
     """
@@ -119,14 +124,36 @@ class Images:
         ]
         return find_one(names, f"artifact matching {artifact_glob!r}", self._needs())
 
-    def _role_spec(self, role):
+    def _roles(self):
+        """Roles of the current flavor, with the overrides of the context.
+
+        Returns ``None`` if neither defines the flavor.
+        """
         flavor = self.flavor
         roles = self._load().get(flavor)
+        overrides = (self.context.get("artifacts") or {}).get(flavor)
+        if roles is None and overrides is None:
+            return None
+        roles = dict(roles or {})
+        for role, spec in (overrides or {}).items():
+            roles[role] = {**roles.get(role, {}), **spec}
+        return roles
+
+    def _role_spec(self, role):
+        roles = self._roles()
         if roles is None:
             pytest.skip(f"unknown flavor for repo {self.github.owner_repository!r}")
         if role not in roles:
-            pytest.skip(f"role {role!r} not available for flavor {flavor!r}")
+            pytest.skip(f"role {role!r} not available for flavor {self.flavor!r}")
         return roles[role]
+
+    def has(self, role):
+        """Return whether the current :attr:`flavor` defines ``role``.
+
+        Unlike :meth:`get`, does not download, and does not skip when the
+        role is missing.
+        """
+        return role in (self._roles() or {})
 
     def _resolve_file(self, directory, file_glob, role, recursive=False):
         globber = Path(directory).rglob if recursive else Path(directory).glob
