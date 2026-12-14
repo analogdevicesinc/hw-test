@@ -1,5 +1,7 @@
 needs = ["sc598", "ezkit"]
 
+menu_options = ["install-uboot-spi", "install-kernel-emmc"]
+
 [[repository]]
 name = "br2-external"
 ref = "refs/heads/main"

@@ -27,7 +27,8 @@ uboot_source   jtag (default): spi_boot off, power cycle, SPL and U-Boot
 linux_source   http (default): kernel, device tree, and the rootfs if the
                image flavor has one, fetched over HTTP and started with
                booti. Without a rootfs, boots with adi_bootargs and no
-               ramdisk. emmc: run mmcboot.
+               ramdisk. emmc: run mmcboot. spi: run spiboot, the kernel
+               and rootfs from the SPI flash.
 
 After the board rebooted by itself, adsp.force(state) records the new
 state. HTTP servers started with adsp.serve() run until the end of the
@@ -82,7 +83,7 @@ class ADSPStrategy(Strategy):
         default="jtag", validator=attr.validators.in_(("jtag", "spi"))
     )
     linux_source = attr.ib(
-        default="http", validator=attr.validators.in_(("http", "emmc"))
+        default="http", validator=attr.validators.in_(("http", "emmc", "spi"))
     )
 
     def __attrs_post_init__(self):
@@ -143,6 +144,9 @@ class ADSPStrategy(Strategy):
             self.transition(Status.uboot)
             if self.linux_source == "emmc":
                 self.console.sendline("run mmcboot")
+                self._await_linux()
+            elif self.linux_source == "spi":
+                self.console.sendline("run spiboot")
                 self._await_linux()
             else:
                 self._http_linux()
