@@ -218,17 +218,8 @@ matches that place’s tags.</p>
 <code class="docutils literal notranslate"><span class="pre">kind=ezkit</span></code> matches this test because it has both <code class="docutils literal notranslate"><span class="pre">sc598</span></code> and <code class="docutils literal notranslate"><span class="pre">ezkit</span></code>.
 It does not matter which matching board is selected; <code class="docutils literal notranslate"><span class="pre">hw-test</span></code> reserves one
 that is currently free.</p>
-<p>When the test also needs something of the board slot itself, such as a wired
-boot-mode switch, list its tag in <code class="docutils literal notranslate"><span class="pre">capabilities</span></code>:</p>
-<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">needs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"sc598"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ezkit"</span><span class="p">]</span>
-<span class="n">capabilities</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"bootmode_switch"</span><span class="p">]</span>
-</pre></div>
-</div>
-<p>Board slots are selected by <code class="docutils literal notranslate"><span class="pre">needs</span></code> and <code class="docutils literal notranslate"><span class="pre">capabilities</span></code>, images by <code class="docutils literal notranslate"><span class="pre">needs</span></code>
-only.</p>
-<p>Keep <code class="docutils literal notranslate"><span class="pre">needs</span></code> about the board and <code class="docutils literal notranslate"><span class="pre">capabilities</span></code> about what the slot
-provides, not an individual board-slot name, lab location, or the drivers the
-test will use. That lets the same test run on
+<p>Keep <code class="docutils literal notranslate"><span class="pre">needs</span></code> about hardware capabilities, not an individual board-slot name,
+lab location, or the drivers the test will use. That lets the same test run on
 any compatible board and makes the infrastructure easier to grow. To understand
 how place tags are assigned, see <a class="reference internal" href="../integrate-hardware/#integrate-hardware"><span class="std std-ref">Integrate hardware</span></a>.</p>
 </section>
@@ -293,6 +284,9 @@ that needs a different source sets the attribute before the next transition.
 When the board changes state by itself, for example after an installer
 reboots it, the test records the new state with <code class="docutils literal notranslate"><span class="pre">force(state)</span></code>, as in
 Labgrid.</p>
+<p>If the selected board slot lacks a driver the test uses, such as the
+boot-mode switch, the test is skipped as a lab problem before it changes the
+board.</p>
 <p>For a Linux shell, use the <code class="docutils literal notranslate"><span class="pre">ShellDriver</span></code> of the place config, activated on
 first use. A test that talks to Linux on the console itself, such as an
 installer, does not touch it.</p>
