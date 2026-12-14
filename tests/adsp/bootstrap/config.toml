@@ -1,1 +1,19 @@
 needs = ["sc598", "ezkit"]
+
+[[repository]]
+name = "br2-external"
+ref = "refs/heads/main"
+path = '''
+buildroot
+configs/buildroot.fragment
+configs/bootstrap.fragment
+configs/debug.fragment
+board/adi/adsp/*
+board/adi/patches/*
+patches/buildroot/*
+external.desc
+external.mk
+Config.in
+.github/workflows/build.yml
+.github/workflows/top-level.yml
+'''
