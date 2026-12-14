@@ -13,6 +13,15 @@ file = "bootstrap/*.dtb"
 ["br2-external".emmc]
 artifact = "*_defconfig"
 file = "debug/emmc.img"
+["br2-external".fedora]
+artifact = "*_defconfig"
+file = "fedora/adsp-arm64-rootfs.tar.zst"
+["br2-external".nor_kernel]
+artifact = "*_defconfig"
+file = "debug/kernel.itb"
+["br2-external".nor_rootfs]
+artifact = "*_defconfig"
+file = "debug/rootfs.erofs.ubi"
 
 ["u-boot".spl]
 artifact = "*"
