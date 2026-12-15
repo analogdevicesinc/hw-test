@@ -15,6 +15,11 @@ on:
         required: false
         type: string
         default: ""
+      ref:
+        description: "hw-test ref, default branch if empty"
+        required: false
+        type: string
+        default: ""
   workflow_call:
     inputs:
       set:
@@ -25,6 +30,10 @@ on:
         type: string
         default: ${{ vars.RUNNER_HW_TEST }}
       repository:
+        required: false
+        type: string
+        default: ""
+      ref:
         required: false
         type: string
         default: ""
@@ -52,6 +61,7 @@ jobs:
     - uses: actions/checkout@v7
       with:
         repository: 'analogdevicesinc/hw-test'
+        ref: ${{ inputs.ref }}
         path: hw-test
 
     - uses: ./hw-test/run-test
