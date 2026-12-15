@@ -19,6 +19,7 @@ in the failure message, as a slow bus setup is the usual cause of a low rate.
 """
 
 import logging
+import os
 import re
 import statistics
 
@@ -126,13 +127,21 @@ def _of_u32(shell, path):
     return int(data[:8], 16) if len(data) >= 8 else None
 
 
-def _nor_setup(shell):
+def _nor_setup(shell, name):
     """JEDEC ID, SPI clock, and bus widths of the SPI NOR, from sysfs and the DT.
 
-    The read protocol the driver chose is only in debugfs, which the debug
-    kernel lacks, so the widths are those the device tree allows.
+    The SPI device is the first parent of the MTD device with a spi-nor
+    directory, as a board may have several flashes. The read protocol the
+    driver chose is only in debugfs, which the debug kernel lacks, so the
+    widths are those the device tree allows.
     """
-    device = _first(shell, "dirname /sys/bus/spi/devices/*/spi-nor")
+    device = _first(
+        shell,
+        f"d=$(readlink -f /sys/class/mtd/{name}/device); "
+        'while [ -n "$d" ] && [ ! -d "$d/spi-nor" ]; do d=${d%/*}; done; echo "$d"',
+    )
+    if device == "?":
+        return "spi-nor device not found"
     jedec = _first(shell, f"cat {device}/spi-nor/jedec_id")
     hz = _of_u32(shell, f"{device}/of_node/spi-max-frequency")
     rx = _of_u32(shell, f"{device}/of_node/spi-rx-bus-width") or 1
@@ -234,6 +243,27 @@ def _emmc(shell, results, name, count):
     assert readback == reference, f"{device} reads back other data than written"
 
 
+def _summary(board, devices, rows, floors):
+    """Add the results to the job summary, when run in GitHub Actions."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    lines = [f"### storage-throughput {board}", ""]
+    if floors is None:
+        lines += ["No floors for this board, measured only.", ""]
+    lines += [f"{device}  " for device in devices] + [""]
+    if rows:
+        lines += ["| | median MiB/s | runs | floor |", "|---|---:|---|---:|"]
+        for kind, op, median, rates, floor in rows:
+            mark = " ❌" if floor is not None and median < floor else ""
+            runs = ", ".join(f"{r:.2f}" for r in rates)
+            limit = "–" if floor is None else f"{floor:g}"
+            lines.append(f"| {kind} {op} | {median:.2f}{mark} | {runs} | {limit} |")
+        lines.append("")
+    with open(path, "a") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def _floors(context):
     """Floors of the board of this run, as {kind: {op: MiB/s}}, or None."""
     board = "+".join(context.get("needs", []))
@@ -256,7 +286,10 @@ def _floors(context):
 def test_storage_throughput(context, adsp, record_property):
     """Read, erase, and write throughput of the SPI NOR flash and the eMMC."""
     shell = adsp.shell
-    floors = _floors(context) or {}
+    board = "+".join(context.get("needs", []))
+    board_floors = _floors(context)
+    floors = board_floors or {}
+    devices = []
 
     nor = _nor_device(shell)
     emmc = _emmc_device(shell)
@@ -264,6 +297,7 @@ def test_storage_throughput(context, adsp, record_property):
         if device is None:
             assert kind not in floors, f"no {what} device, is it probed?"
             logger.info("no %s device, skipping it", what)
+            devices.append(f"{what}: not present")
     if nor is None and emmc is None:
         pytest.skip("the board has neither a SPI NOR nor an eMMC")
 
@@ -276,7 +310,7 @@ def test_storage_throughput(context, adsp, record_property):
     if nor:
         name, size, erasesize = nor
         nor_copy = max(1, min(NOR_WRITE_SIZE, size) // erasesize) * erasesize
-        setup["nor"] = _nor_setup(shell)
+        setup["nor"] = _nor_setup(shell, name)
         logger.info(
             "NOR /dev/%s: %d MiB, erase block %d KiB, %s",
             name,
@@ -284,6 +318,7 @@ def test_storage_throughput(context, adsp, record_property):
             erasesize // 1024,
             setup["nor"],
         )
+        devices.append(f"SPI NOR /dev/{name}, {size // MIB} MiB: {setup['nor']}")
 
     if emmc:
         name, size = emmc
@@ -297,6 +332,7 @@ def test_storage_throughput(context, adsp, record_property):
             logger.warning("eMMC region cut to %d MiB to fit RAM", emmc_copy // MIB)
         setup["emmc"] = _emmc_setup(shell, name)
         logger.info("eMMC /dev/%s: %d MiB, %s", name, size // MIB, setup["emmc"])
+        devices.append(f"eMMC /dev/{name}, {size // MIB} MiB: {setup['emmc']}")
 
     for kind, description in setup.items():
         record_property(f"{kind}_setup", description)
@@ -313,6 +349,7 @@ def test_storage_throughput(context, adsp, record_property):
         _emmc(shell, results, emmc[0], emmc_copy // EMMC_BLOCK)
 
     failures = []
+    rows = []
     for (kind, op), (size, rates) in results.items():
         median = statistics.median(rates)
         floor = floors.get(kind, {}).get(op)
@@ -326,8 +363,10 @@ def test_storage_throughput(context, adsp, record_property):
             floor if floor is not None else "none",
         )
         record_property(f"{kind}_{op}_mib_s", round(median, 3))
+        rows.append((kind, op, median, rates, floor))
         if floor is not None and median < floor:
             failures.append(
                 f"{kind} {op} {median:.2f} MiB/s < {floor} MiB/s ({setup[kind]})"
             )
+    _summary(board, devices, rows, board_floors)
     assert not failures, "\n".join(failures)
