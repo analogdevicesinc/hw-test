@@ -216,7 +216,7 @@ artifact glob (matched against the run's artifact names) and a file glob
    file = "bootstrap/Image"
 
    ["lnxdsp-adi-meta".spl]
-   artifact = "*"
+   artifact = "*-adsp-sc5xx-minimal"
    file = "u-boot-spl-*.elf"
 
 The file glob may include directories when a workflow publishes a bundle;

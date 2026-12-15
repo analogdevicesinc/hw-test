@@ -22,10 +22,10 @@ artifact = "*"
 file = "u-boot"
 
 ["lnxdsp-adi-meta".spl]
-artifact = "*"
+artifact = "*-adsp-sc5xx-minimal"
 file = "u-boot-spl-*.elf"
 ["lnxdsp-adi-meta".uboot]
-artifact = "*"
+artifact = "*-adsp-sc5xx-minimal"
 file = "u-boot-proper-*.elf"
 
 [linux.kernel]

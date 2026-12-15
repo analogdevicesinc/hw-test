@@ -156,6 +156,16 @@ def test_sidecar_sbom_artifact_ignored(tmp_path):
     gh.download.assert_called_with("adsp-sc598-som-ezkit-adsp-sc5xx-minimal")
 
 
+def test_yocto_sdk_artifact_ignored(tmp_path):
+    d = _make_files(tmp_path, ["u-boot-proper-sc598-som-ezkit.elf"])
+    names = ["adsp-sc598-som-ezkit-adi-distro-glibc-adsp-sc5xx-minimal.sdk",
+             "adsp-sc598-som-ezkit-adi-distro-glibc-adsp-sc5xx-minimal"]
+    gh = _gh_run("analogdevicesinc/lnxdsp-adi-meta", names, d)
+    imgs = Images({"name": "adsp/test", "needs": ["sc598", "ezkit"]}, gh)
+    imgs.get("uboot")
+    gh.download.assert_called_with("adsp-sc598-som-ezkit-adi-distro-glibc-adsp-sc5xx-minimal")
+
+
 def test_offline_no_listing_uses_download_fallback(tmp_path):
     d = _make_files(tmp_path, ["u-boot-spl", "u-boot"])
     gh = MagicMock()
