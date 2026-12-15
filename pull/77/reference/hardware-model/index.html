@@ -8,8 +8,8 @@
 
     <title>Hardware Model &#8212; Hardware Test  documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=07ad7716" />
-    <script async="async" src="../../_static/app.umd.js?v=2fe15c61"></script>
+    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=081d7bdb" />
+    <script async="async" src="../../_static/app.umd.js?v=6d6e615b"></script>
     <link rel="index" title="Index" href="../../genindex/" />
     <link rel="search" title="Search" href="../../search/" />
     <link rel="next" title="Integrate with the API" href="../client-api/" />
@@ -187,8 +187,8 @@ not describe the step-by-step board registration flow. For that, use
 <code class="docutils literal notranslate"><span class="pre">MUN-01-SC598_EZKIT-02</span></code>.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">place</span> <span class="pre">config</span></code></dt><dd><p>The Labgrid target configuration stored on the coordinator for a place. It
-maps matched resources to drivers such as power, serial, SSH, GPIO, OpenOCD,
-and U-Boot. <code class="docutils literal notranslate"><span class="pre">hw-test</span></code> loads it automatically after acquiring the place.</p>
+maps matched resources to drivers such as power, serial, GPIO, OpenOCD,
+U-Boot, and shell. <code class="docutils literal notranslate"><span class="pre">hw-test</span></code> loads it automatically after acquiring the place.</p>
 </dd>
 <dt><code class="docutils literal notranslate"><span class="pre">tests/&lt;name&gt;/config.toml</span></code></dt><dd><p>Describes the test context. The <code class="docutils literal notranslate"><span class="pre">needs</span></code> list selects compatible Labgrid
 Places by tag.</p>
@@ -230,9 +230,6 @@ or a nested <code class="docutils literal notranslate"><span class="pre">RemoteP
 <span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power</span>
 <span class="w">      </span><span class="nt">bindings</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power</span>
-
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">SSHDriver</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ssh</span>
 
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">OpenOCDDriver</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openocd</span>

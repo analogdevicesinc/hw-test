@@ -8,8 +8,8 @@
 
     <title>Integrate with the API &#8212; Hardware Test  documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=07ad7716" />
-    <script async="async" src="../../_static/app.umd.js?v=2fe15c61"></script>
+    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=081d7bdb" />
+    <script async="async" src="../../_static/app.umd.js?v=6d6e615b"></script>
     <link rel="index" title="Index" href="../../genindex/" />
     <link rel="search" title="Search" href="../../search/" />
     <link rel="next" title="API reference" href="../python-api/" />
@@ -189,14 +189,13 @@ it, configures SSH, and releases it at the end.</p>
 usable, or none becomes free within one hour, the test is skipped with a
 <code class="docutils literal notranslate"><span class="pre">LabError</span></code>.</p>
 <p>Small smoke test:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hw_tests.labgrid</span><span class="w"> </span><span class="kn">import</span> <span class="n">LabgridClient</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hw_tests.labgrid</span><span class="w"> </span><span class="kn">import</span> <span class="n">LabgridClient</span><span class="p">,</span> <span class="n">exporter_resource</span><span class="p">,</span> <span class="n">exporter_run</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_smoke</span><span class="p">(</span><span class="n">context</span><span class="p">):</span>
     <span class="n">client</span> <span class="o">=</span> <span class="n">LabgridClient</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
     <span class="k">with</span> <span class="n">client</span><span class="o">.</span><span class="n">acquire</span><span class="p">()</span> <span class="k">as</span> <span class="n">target</span><span class="p">:</span>
-        <span class="n">ssh</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">get_driver</span><span class="p">(</span><span class="s2">"SSHDriver"</span><span class="p">)</span>
-        <span class="n">ssh</span><span class="o">.</span><span class="n">run_check</span><span class="p">(</span><span class="s2">"true"</span><span class="p">)</span>
+        <span class="n">exporter_run</span><span class="p">(</span><span class="n">exporter_resource</span><span class="p">(</span><span class="n">target</span><span class="p">),</span> <span class="s2">"true"</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>U-Boot style test:</p>
@@ -219,16 +218,14 @@ and the <code class="docutils literal notranslate"><span class="pre">tests/&lt;c
     <span class="k">with</span> <span class="n">client</span><span class="o">.</span><span class="n">acquire</span><span class="p">()</span> <span class="k">as</span> <span class="n">target</span><span class="p">:</span>
         <span class="n">spi_boot</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">get_driver</span><span class="p">(</span><span class="s2">"DigitalOutputProtocol"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"spi_boot"</span><span class="p">)</span>
         <span class="n">power</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">get_driver</span><span class="p">(</span><span class="s2">"PowerProtocol"</span><span class="p">)</span>
-        <span class="n">ssh</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">get_driver</span><span class="p">(</span><span class="s2">"SSHDriver"</span><span class="p">)</span>
         <span class="n">openocd</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">get_driver</span><span class="p">(</span><span class="s2">"OpenOCDDriver"</span><span class="p">,</span> <span class="n">activate</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
         <span class="n">uboot</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">get_driver</span><span class="p">(</span><span class="s2">"UBootDriver"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"uboot"</span><span class="p">,</span> <span class="n">activate</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
         <span class="n">spi_boot</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
         <span class="n">power</span><span class="o">.</span><span class="n">cycle</span><span class="p">()</span>
-        <span class="n">spi_boot</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
 
         <span class="n">files</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"u-boot-spl"</span><span class="p">:</span> <span class="n">spl</span><span class="p">,</span> <span class="s2">"u-boot"</span><span class="p">:</span> <span class="n">uboot_image</span><span class="p">}</span>
-        <span class="k">with</span> <span class="n">exporter_http_server</span><span class="p">(</span><span class="n">ssh</span><span class="p">,</span> <span class="n">files</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="n">_</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">exporter_http_server</span><span class="p">(</span><span class="n">openocd</span><span class="o">.</span><span class="n">interface</span><span class="p">,</span> <span class="n">files</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="n">_</span><span class="p">):</span>
             <span class="n">target</span><span class="o">.</span><span class="n">activate</span><span class="p">(</span><span class="n">openocd</span><span class="p">)</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">openocd</span><span class="o">.</span><span class="n">execute</span><span class="p">([</span><span class="sa">f</span><span class="s2">"cd </span><span class="si">{</span><span class="n">directory</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="o">*</span><span class="n">openocd</span><span class="o">.</span><span class="n">load_commands</span><span class="p">])</span>
@@ -240,6 +237,20 @@ and the <code class="docutils literal notranslate"><span class="pre">tests/&lt;c
         <span class="n">uboot</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">expect</span><span class="p">(</span><span class="s2">"U-Boot"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">exporter_http_server</span></code> serves the files from the hardware host of the given
+resource, here the one OpenOCD runs on.</p>
+<p>With a platform strategy, the test only declares the state it starts from and
+the strategy does the boot; see <a class="reference internal" href="../../write-a-test/#write-a-test"><span class="std std-ref">Write a test</span></a>. With the ADSP strategy,
+for example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="s2">"uboot"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_uboot_version</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="n">adsp</span><span class="p">):</span>
+    <span class="n">adsp</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">sendline</span><span class="p">(</span><span class="s2">"version"</span><span class="p">)</span>
+    <span class="n">adsp</span><span class="o">.</span><span class="n">console</span><span class="o">.</span><span class="n">expect</span><span class="p">(</span><span class="s2">"U-Boot"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+</pre></div>
+</div>
 </section>
 <section id="test-configuration">
 <h2>Test configuration<a class="headerlink" href="#test-configuration" title="Link to this heading"></a></h2>
@@ -249,6 +260,8 @@ set. For example, the <code class="docutils literal notranslate"><span class="pr
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">needs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"sc598"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ezkit"</span><span class="p">]</span>
 </pre></div>
 </div>
+<p>A test can also override the image roles of its category in
+<code class="docutils literal notranslate"><span class="pre">[artifacts.&lt;flavor&gt;.&lt;role&gt;]</span></code> tables; see <a class="reference internal" href="../../write-a-test/#write-a-test"><span class="std std-ref">Write a test</span></a>.</p>
 <p>Any context value can be overridden when triggering a test; see
 <a class="reference internal" href="../../run-a-test/#run-a-test"><span class="std std-ref">Run a test</span></a> for the local command-line form and <a class="reference internal" href="../../run-tests-in-ci/#run-tests-in-ci"><span class="std std-ref">Run tests in CI</span></a>
 for GitHub Actions.</p>

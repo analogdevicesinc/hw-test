@@ -8,8 +8,8 @@
 
     <title>Register a board &#8212; Hardware Test  documentation</title>
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=07ad7716" />
-    <script async="async" src="../_static/app.umd.js?v=2fe15c61"></script>
+    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=081d7bdb" />
+    <script async="async" src="../_static/app.umd.js?v=6d6e615b"></script>
     <link rel="index" title="Index" href="../genindex/" />
     <link rel="search" title="Search" href="../search/" />
     <link rel="next" title="Run tests in CI" href="../run-tests-in-ci/" />
@@ -279,9 +279,6 @@ it. Run:</p>
 <span class="w">      </span><span class="nt">bindings</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">power</span>
 
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">SSHDriver</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ssh</span>
-
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">FTDIGPIODriver</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">spi_boot</span>
 <span class="w">      </span><span class="nt">bindings</span><span class="p">:</span>
@@ -302,8 +299,19 @@ it. Run:</p>
 <span class="w">      </span><span class="nt">prompt</span><span class="p">:</span><span class="w"> </span><span class="s">"=&gt;</span><span class="nv"> </span><span class="s">"</span>
 <span class="w">      </span><span class="nt">bindings</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">console</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">serial</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">ShellDriver</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shell</span>
+<span class="w">      </span><span class="nt">prompt</span><span class="p">:</span><span class="w"> </span><span class="s">'(?:^|[\r\n])(?:[\w.@:~/-]+)?#</span><span class="nv"> </span><span class="s">'</span>
+<span class="w">      </span><span class="nt">login_prompt</span><span class="p">:</span><span class="w"> </span><span class="s">'login:'</span>
+<span class="w">      </span><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">root</span>
+<span class="w">      </span><span class="nt">login_timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">240</span>
+<span class="w">      </span><span class="nt">bindings</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">console</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">serial</span>
 </pre></div>
 </div>
+<p>Tests log in to Linux with the <code class="docutils literal notranslate"><span class="pre">ShellDriver</span></code>; without one, tests that need
+a shell are skipped.</p>
 </section>
 <section id="verify-the-board-from-the-cli">
 <h2>Verify the board from the CLI<a class="headerlink" href="#verify-the-board-from-the-cli" title="Link to this heading"></a></h2>

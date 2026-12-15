@@ -8,8 +8,8 @@
 
     <title>Glossary &#8212; Hardware Test  documentation</title>
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=07ad7716" />
-    <script async="async" src="../../_static/app.umd.js?v=2fe15c61"></script>
+    <link rel="stylesheet" type="text/css" href="../../_static/app.min.css?v=081d7bdb" />
+    <script async="async" src="../../_static/app.umd.js?v=6d6e615b"></script>
     <link rel="index" title="Index" href="../../genindex/" />
     <link rel="search" title="Search" href="../../search/" />
     <link rel="next" title="Troubleshooting" href="../troubleshooting/" />
@@ -204,6 +204,17 @@ model, fixture type). A test’s <code class="docutils literal notranslate"><spa
 <td><p>Driver</p></td>
 <td><p>A single control on a board: power, serial console, GPIO, SSH, OpenOCD,
 or U-Boot. A test asks for a driver by its protocol.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Strategy</p></td>
+<td><p>Strategy</p></td>
+<td><p>Brings a board to a state, such as a U-Boot prompt or Linux, for a
+board family. Tests start from a state instead of booting the board
+themselves.</p></td>
+</tr>
+<tr class="row-even"><td><p>State</p></td>
+<td><p>Strategy state</p></td>
+<td><p>Where the board is when a test starts, for example <code class="docutils literal notranslate"><span class="pre">uboot</span></code> or
+<code class="docutils literal notranslate"><span class="pre">linux</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p>Place config</p></td>
 <td><p>Place configuration</p></td>

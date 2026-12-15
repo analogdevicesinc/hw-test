@@ -8,8 +8,8 @@
 
     <title>LabgridClient &#8212; Hardware Test  documentation</title>
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/app.min.css?v=07ad7716" />
-    <script async="async" src="../../../_static/app.umd.js?v=2fe15c61"></script>
+    <link rel="stylesheet" type="text/css" href="../../../_static/app.min.css?v=081d7bdb" />
+    <script async="async" src="../../../_static/app.umd.js?v=6d6e615b"></script>
     <link rel="index" title="Index" href="../../../genindex/" />
     <link rel="search" title="Search" href="../../../search/" />
     <link rel="next" title="Test executor" href="../test-executor/" />
@@ -100,6 +100,8 @@
 <li><a class="reference internal" href="#hw_tests.labgrid.LabgridClient.acquire"><code class="docutils literal notranslate"><span class="pre">LabgridClient.acquire()</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#hw_tests.labgrid.exporter_run"><code class="docutils literal notranslate"><span class="pre">exporter_run()</span></code></a></li>
+<li><a class="reference internal" href="#hw_tests.labgrid.exporter_resource"><code class="docutils literal notranslate"><span class="pre">exporter_resource()</span></code></a></li>
 <li><a class="reference internal" href="#hw_tests.labgrid.exporter_http_server"><code class="docutils literal notranslate"><span class="pre">exporter_http_server()</span></code></a></li>
 </ul>
 </li>
@@ -206,20 +208,50 @@ previous attempt of the same run can be taken over.</p>
 <p>Writes the SSH config for the exporter and target hosts and checks
 SSH access. On exit, cleans up the target and releases the place if
 it was acquired here.</p>
+<p>The place is selected when the client is created, so another user can
+acquire it before this client does. Then the place is selected again,
+which waits if no other place is free.</p>
 </dd></dl>
 
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="hw_tests.labgrid.exporter_run">
+<span class="sig-prename descclassname"><span class="pre">hw_tests.labgrid.</span></span><span class="sig-name descname"><span class="pre">exporter_run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resource</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">command</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hw_tests.labgrid.exporter_run" title="Link to this definition"></a></dt>
+<dd><p>Run <code class="docutils literal notranslate"><span class="pre">command</span></code> on the host providing <code class="docutils literal notranslate"><span class="pre">resource</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>resource</strong> – Labgrid resource, e.g. <code class="docutils literal notranslate"><span class="pre">openocd.interface</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The output, without leading and trailing whitespace.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="hw_tests.labgrid.exporter_resource">
+<span class="sig-prename descclassname"><span class="pre">hw_tests.labgrid.</span></span><span class="sig-name descname"><span class="pre">exporter_resource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hw_tests.labgrid.exporter_resource" title="Link to this definition"></a></dt>
+<dd><p>Return a resource of <code class="docutils literal notranslate"><span class="pre">target</span></code> that is provided by an exporter.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>LookupError</strong> – <code class="docutils literal notranslate"><span class="pre">target</span></code> has no such resource.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="hw_tests.labgrid.exporter_http_server">
-<span class="sig-prename descclassname"><span class="pre">hw_tests.labgrid.</span></span><span class="sig-name descname"><span class="pre">exporter_http_server</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ssh</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">files</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hw_tests.labgrid.exporter_http_server" title="Link to this definition"></a></dt>
-<dd><p>Serve files over HTTP from a remote host.</p>
-<p>Copies <code class="docutils literal notranslate"><span class="pre">files</span></code> to a temporary directory on the host, starts
-<code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-m</span> <span class="pre">http.server</span></code> on a free port, and removes everything on exit.</p>
+<span class="sig-prename descclassname"><span class="pre">hw_tests.labgrid.</span></span><span class="sig-name descname"><span class="pre">exporter_http_server</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">resource</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">files</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hw_tests.labgrid.exporter_http_server" title="Link to this definition"></a></dt>
+<dd><p>Serve files over HTTP from the host providing <code class="docutils literal notranslate"><span class="pre">resource</span></code>.</p>
+<p>Transfers <code class="docutils literal notranslate"><span class="pre">files</span></code> with labgrid, copies them to a temporary directory on
+the host, starts <code class="docutils literal notranslate"><span class="pre">python3</span> <span class="pre">-m</span> <span class="pre">http.server</span></code> on a free port, and removes
+everything on exit. Files that labgrid has already transferred are not
+sent again.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>ssh</strong> – Labgrid <code class="docutils literal notranslate"><span class="pre">SSHDriver</span></code> of the host.</p></li>
+<li><p><strong>resource</strong> – Labgrid resource on the host, e.g. <code class="docutils literal notranslate"><span class="pre">openocd.interface</span></code>.</p></li>
 <li><p><strong>files</strong> – Maps paths relative to the HTTP root to local files.</p></li>
 </ul>
 </dd>
