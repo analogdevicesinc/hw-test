@@ -8,8 +8,8 @@
 
     <title>LabgridClient &#8212; Hardware Test  documentation</title>
     <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/app.min.css?v=ee5f9556" />
-    <script async="async" src="../../../_static/app.umd.js?v=caf7608a"></script>
+    <link rel="stylesheet" type="text/css" href="../../../_static/app.min.css?v=081d7bdb" />
+    <script async="async" src="../../../_static/app.umd.js?v=6d6e615b"></script>
     <link rel="index" title="Index" href="../../../genindex/" />
     <link rel="search" title="Search" href="../../../search/" />
     <link rel="next" title="Test executor" href="../test-executor/" />
@@ -193,7 +193,8 @@ place is considered. If all usable places are acquired, waits up to one
 hour. If no place is usable, or none becomes free, skips the test with
 <code class="docutils literal notranslate"><span class="pre">LabError</span></code>.</p>
 <p>In GitHub Actions, the labgrid user is set to
-<code class="docutils literal notranslate"><span class="pre">labgrid-client-&lt;run</span> <span class="pre">id&gt;-&lt;attempt&gt;</span></code>, so places left acquired by a
+<code class="docutils literal notranslate"><span class="pre">labgrid-client-&lt;run</span> <span class="pre">id&gt;-&lt;attempt&gt;-&lt;job</span> <span class="pre">check</span> <span class="pre">run</span> <span class="pre">id&gt;</span></code>, so jobs that run
+at the same time get different users, and places left acquired by a
 previous attempt of the same run can be taken over.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -207,6 +208,9 @@ previous attempt of the same run can be taken over.</p>
 <p>Writes the SSH config for the exporter and target hosts and checks
 SSH access. On exit, cleans up the target and releases the place if
 it was acquired here.</p>
+<p>The place is selected when the client is created, so another user can
+acquire it before this client does. Then the place is selected again,
+which waits if no other place is free.</p>
 </dd></dl>
 
 </dd></dl>
