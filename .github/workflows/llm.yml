@@ -91,11 +91,11 @@ jobs:
           ${{ inputs.prompt-extra }}
           EOF
 
-      - name: Get labgrid (adi-next fork)
+      - name: Get labgrid
         shell: bash
         run: |
           [[ -d "../labgrid" ]] && rm -rf ../labgrid || :
-          git clone https://github.com/analogdevicesinc/labgrid.git \
+          git clone https://github.com/labgrid-project/labgrid.git \
             --depth 1 -- ../labgrid
 
       - name: Prepare tools
