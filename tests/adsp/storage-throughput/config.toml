@@ -1,0 +1,60 @@
+needs = ["sc598", "ezkit"]
+
+[[repository]]
+name = "linux"
+ref = "refs/heads/adsp-6.18.31-y"
+path = '''
+drivers/mtd/*
+drivers/mmc/*
+drivers/spi/*
+drivers/dma/*
+drivers/clk/clk.c
+drivers/clk/adi/*
+drivers/pinctrl/core.c
+drivers/pinctrl/pinmux.c
+drivers/pinctrl/adi/*
+drivers/soc/adi/*
+block/*
+kernel/dma/*
+arch/arm64/mm/*
+arch/arm64/boot/dts/adi/*
+arch/arm64/configs/*
+include/linux/mtd/*
+include/linux/mmc/*
+include/linux/spi/*
+include/linux/dmaengine.h
+include/linux/dma-mapping.h
+include/linux/blk*
+include/dt-bindings/*adi*
+'''
+
+[[repository]]
+name = "br2-external"
+ref = "refs/heads/main"
+path = '''
+buildroot
+configs/buildroot.fragment
+configs/debug.fragment
+board/adi/adsp/*
+board/adi/patches/*
+patches/buildroot/*
+external.desc
+external.mk
+Config.in
+.github/workflows/build.yml
+.github/workflows/top-level.yml
+'''
+
+[artifacts."br2-external"]
+spl = { file = "debug/u-boot-spl" }
+uboot = { file = "debug/u-boot" }
+kernel = { file = "debug/Image" }
+dtb = { file = "debug/*.dtb" }
+rootfs = { artifact = "*_defconfig", file = "debug/rootfs.cpio.uboot" }
+
+# Lower bounds in MiB/s per board, keyed by the needs of the run as in the
+# test id. A board without an entry is measured and logged only, a device
+# with an entry must be present.
+[floors."sc598+ezkit"]
+nor = { read = 2.0, erase = 0.2, write = 0.3 }
+emmc = { read = 20.0, write = 15.0 }
