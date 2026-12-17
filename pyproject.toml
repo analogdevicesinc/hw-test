@@ -20,7 +20,7 @@ classifiers = [
 ]
 dependencies = [
     "pytest",
-    "labgrid @ git+https://github.com/analogdevicesinc/labgrid.git@adi-next",
+    "labgrid @ git+https://github.com/labgrid-project/labgrid.git@master",
     "requests",
 ]
 requires-python = ">=3.11.4"
