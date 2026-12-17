@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 
-<html lang="en" data-content_root="./">
+<html lang="en" data-content_root="../">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta content="A practical guide to writing and trying a hardware test with hw-test." name="description" />
 
     <title>Write a test &#8212; Hardware Test  documentation</title>
-    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8e8a900e" />
-    <link rel="stylesheet" type="text/css" href="_static/app.min.css?v=fb8972a4" />
-    <script async="async" src="_static/app.umd.js?v=8c78863f"></script>
-    <link rel="index" title="Index" href="genindex.html" />
-    <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Integrate hardware" href="integrate-hardware.html" />
-    <link rel="prev" title="Run a test" href="run-a-test.html" />
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8e8a900e" />
+    <link rel="stylesheet" type="text/css" href="../_static/app.min.css?v=081d7bdb" />
+    <script async="async" src="../_static/app.umd.js?v=6d6e615b"></script>
+    <link rel="index" title="Index" href="../genindex/" />
+    <link rel="search" title="Search" href="../search/" />
+    <link rel="next" title="Integrate hardware" href="../integrate-hardware/" />
+    <link rel="prev" title="Run a test" href="../run-a-test/" />
    
   
   
@@ -70,8 +70,8 @@
         
         <label id="show-repotoc" for="input-show-repotoc" title="Show/hide docs">Documentation</label>
         
-        <a id="logo" href="index.html">
-          <div>Hardware Test</div>
+        <a id="logo" href="../">
+          <div>Hardware Tests</div>
         </a>
       </span>
       <span class="reverse">
@@ -82,7 +82,9 @@
 
 
   <div class="repotoc-tree overlay">
-    <root/>
+    <root>
+  <a href="../index.html" class="current">Hardware Tests</a>
+</root>
 
   </div>
     <div class="localtoc">
@@ -96,7 +98,10 @@
 <li><a class="reference internal" href="#check-that-the-platform-is-available">Check that the platform is available</a></li>
 <li><a class="reference internal" href="#create-the-test-directory">Create the test directory</a></li>
 <li><a class="reference internal" href="#describe-the-hardware-you-need">Describe the hardware you need</a></li>
-<li><a class="reference internal" href="#write-the-test">Write the test</a></li>
+<li><a class="reference internal" href="#write-the-test">Write the test</a><ul>
+<li><a class="reference internal" href="#start-from-a-board-state">Start from a board state</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#use-build-artifacts-when-needed">Use build artifacts when needed</a><ul>
 <li><a class="reference internal" href="#resolve-artifacts-by-role-with-images">Resolve artifacts by role with <code class="docutils literal notranslate"><span class="pre">Images</span></code></a></li>
 <li><a class="reference internal" href="#mix-workflow-artifacts-with-release-assets">Mix workflow artifacts with release assets</a></li>
@@ -115,7 +120,7 @@
   
       <div class="sphinxsidebar" role="navigation" aria-label="Main">
         <div class="sphinxsidebarwrapper">
-    <a id="no-logo" href="index.html">
+    <a id="no-logo" href="../">
       Hardware Test
     </a><input id="input-switch-toc" type="checkbox">
 <label id="show-repotoc" for="input-switch-toc">
@@ -125,23 +130,34 @@ All content
 Content on this topic
 </label>
 <div class="repotoc-tree">
-  <root/>
+  <root>
+  <a href="../index.html" class="current">Hardware Tests</a>
+</root>
 
 </div>
 <div class="toc-tree">
   <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="concepts.html">How hw-test works</a></li>
-<li class="toctree-l1"><a class="reference internal" href="run-a-test.html">Run a test</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../concepts/">How hw-test works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../run-a-test/">Run a test</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Write a test</a></li>
-<li class="toctree-l1"><a class="reference internal" href="integrate-hardware.html">Integrate hardware</a></li>
-<li class="toctree-l1"><a class="reference internal" href="register-a-board.html">Register a board</a></li>
-<li class="toctree-l1"><a class="reference internal" href="run-tests-in-ci.html">Run tests in CI</a></li>
-<li class="toctree-l1"><a class="reference internal" href="set-up-a-hardware-host.html">Set up a hardware host</a></li>
-<li class="toctree-l1"><input class="toctree-collapse" type="checkbox" name="toctree-collapse-1" id="toctree-collapse-1"/><div class="collapse"><a class="reference internal" href="reference/index.html">Reference</a><label for="toctree-collapse-1"><div class="icon"></div></label></div><ul>
-<li class="toctree-l2"><a class="reference internal" href="reference/hardware-model.html">Hardware Model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="reference/client-api.html">Test API and client reference</a></li>
-<li class="toctree-l2"><a class="reference internal" href="reference/glossary.html">Glossary</a></li>
-<li class="toctree-l2"><a class="reference internal" href="reference/troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../integrate-hardware/">Integrate hardware</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../register-a-board/">Register a board</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../run-tests-in-ci/">Run tests in CI</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../set-up-a-hardware-host/">Set up a hardware host</a></li>
+<li class="toctree-l1"><input class="toctree-collapse" type="checkbox" name="toctree-collapse-1" id="toctree-collapse-1"/><div class="collapse"><a class="reference internal" href="../reference/">Reference</a><label for="toctree-collapse-1"><div class="icon"></div></label></div><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/hardware-model/">Hardware Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/client-api/">Integrate with the API</a></li>
+<li class="toctree-l2"><input class="toctree-collapse" type="checkbox" name="toctree-collapse-1-1" id="toctree-collapse-1-1"/><div class="collapse"><a class="reference internal" href="../reference/python-api/">API reference</a><label for="toctree-collapse-1-1"><div class="icon"></div></label></div><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/python-api/labgrid-client/">LabgridClient</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/python-api/test-executor/">Test executor</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/python-api/artifact-storage/">Artifact storage</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/python-api/firmware-images/">Firmware Images</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/python-api/ssh-authentication/">SSH authentication</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/python-api/logging/">Logging</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/glossary/">Glossary</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../reference/troubleshooting/">Troubleshooting</a></li>
 </ul>
 </li>
 </ul>
@@ -163,7 +179,7 @@ Content on this topic
 <span id="id1"></span><h1>Write a test<a class="headerlink" href="#write-a-test" title="Link to this heading"></a></h1>
 <p>Use this guide when you have a supported board and want to add a test for it.
 It assumes the board has already been added to the shared hardware pool. If it
-has not, start with <a class="reference internal" href="integrate-hardware.html#integrate-hardware"><span class="std std-ref">Integrate hardware</span></a>.</p>
+has not, start with <a class="reference internal" href="../integrate-hardware/#integrate-hardware"><span class="std std-ref">Integrate hardware</span></a>.</p>
 <p>A hardware test is a small Python test plus a <code class="docutils literal notranslate"><span class="pre">config.toml</span></code> file. The
 configuration says which boards can run it. The Python code says what to do
 with the selected board.</p>
@@ -172,9 +188,9 @@ with the selected board.</p>
 <p>A platform is supported when at least one compatible board is available in the
 shared pool. Ask your team for the platform’s capability tags and the controls
 it exposes. Common examples are <code class="docutils literal notranslate"><span class="pre">adsp</span></code> and <code class="docutils literal notranslate"><span class="pre">sc598</span></code> for board selection, and
-<code class="docutils literal notranslate"><span class="pre">ssh</span></code>, a serial console, power control, or a debugger for test operations.</p>
+a serial console, power control, GPIO, or a debugger for test operations.</p>
 <p>If you do not know whether a board is already available, the infrastructure
-owner can check the shared pool. If it is not, see <a class="reference internal" href="integrate-hardware.html#integrate-hardware"><span class="std std-ref">Integrate hardware</span></a>
+owner can check the shared pool. If it is not, see <a class="reference internal" href="../integrate-hardware/#integrate-hardware"><span class="std std-ref">Integrate hardware</span></a>
 before writing a test that depends on it.</p>
 </section>
 <section id="create-the-test-directory">
@@ -192,7 +208,7 @@ before writing a test that depends on it.</p>
 <section id="describe-the-hardware-you-need">
 <h2>Describe the hardware you need<a class="headerlink" href="#describe-the-hardware-you-need" title="Link to this heading"></a></h2>
 <p>In <code class="docutils literal notranslate"><span class="pre">config.toml</span></code>, list the board-selection tags provided by the platform.
-These must match tags on a <a class="reference internal" href="reference/glossary.html#hw-test-glossary"><span class="std std-ref">board slot</span></a> (a Labgrid
+These must match tags on a <a class="reference internal" href="../reference/glossary/#hw-test-glossary"><span class="std std-ref">board slot</span></a> (a Labgrid
 Place). <code class="docutils literal notranslate"><span class="pre">hw-test</span></code> selects a board only when every value in <code class="docutils literal notranslate"><span class="pre">needs</span></code>
 matches that place’s tags.</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">needs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"sc598"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ezkit"</span><span class="p">]</span>
@@ -205,23 +221,24 @@ that is currently free.</p>
 <p>Keep <code class="docutils literal notranslate"><span class="pre">needs</span></code> about hardware capabilities, not an individual board-slot name,
 lab location, or the drivers the test will use. That lets the same test run on
 any compatible board and makes the infrastructure easier to grow. To understand
-how place tags are assigned, see <a class="reference internal" href="integrate-hardware.html#integrate-hardware"><span class="std std-ref">Integrate hardware</span></a>.</p>
+how place tags are assigned, see <a class="reference internal" href="../integrate-hardware/#integrate-hardware"><span class="std std-ref">Integrate hardware</span></a>.</p>
 </section>
 <section id="write-the-test">
 <h2>Write the test<a class="headerlink" href="#write-the-test" title="Link to this heading"></a></h2>
 <p>Use <code class="docutils literal notranslate"><span class="pre">LabgridClient</span></code> to find and reserve a compatible board. The <code class="docutils literal notranslate"><span class="pre">with</span></code>
 block is important: it always releases the board, including when the test
 fails.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hw_tests.labgrid</span><span class="w"> </span><span class="kn">import</span> <span class="n">LabgridClient</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hw_tests.labgrid</span><span class="w"> </span><span class="kn">import</span> <span class="n">LabgridClient</span><span class="p">,</span> <span class="n">exporter_resource</span><span class="p">,</span> <span class="n">exporter_run</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_smoke</span><span class="p">(</span><span class="n">context</span><span class="p">):</span>
     <span class="n">client</span> <span class="o">=</span> <span class="n">LabgridClient</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
     <span class="k">with</span> <span class="n">client</span><span class="o">.</span><span class="n">acquire</span><span class="p">()</span> <span class="k">as</span> <span class="n">target</span><span class="p">:</span>
-        <span class="n">ssh</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">get_driver</span><span class="p">(</span><span class="s2">"SSHDriver"</span><span class="p">)</span>
-        <span class="n">ssh</span><span class="o">.</span><span class="n">run_check</span><span class="p">(</span><span class="s2">"true"</span><span class="p">)</span>
+        <span class="n">exporter_run</span><span class="p">(</span><span class="n">exporter_resource</span><span class="p">(</span><span class="n">target</span><span class="p">),</span> <span class="s2">"true"</span><span class="p">)</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">exporter_run</span></code> runs a command on the hardware host that provides a resource
+of the board.</p>
 <p>Drivers represent capabilities attached to the board: a serial console, power
 switch, GPIO, debug probe, or SSH connection to the hardware host. Ask for a
 driver by its protocol where possible, so the test does not depend on a
@@ -237,7 +254,46 @@ particular fixture’s implementation.</p>
 </div>
 <p>The board’s available drivers are defined by its coordinator-side place config.
 If a driver is missing, ask the person who maintains the fixture to update it;
-the mapping is explained in <a class="reference internal" href="reference/hardware-model.html#labgrid-hardware-place"><span class="std std-ref">Hardware Model</span></a>.</p>
+the mapping is explained in <a class="reference internal" href="../reference/hardware-model/#labgrid-hardware-place"><span class="std std-ref">Hardware Model</span></a>.</p>
+<section id="start-from-a-board-state">
+<h3>Start from a board state<a class="headerlink" href="#start-from-a-board-state" title="Link to this heading"></a></h3>
+<p>Most tests do not care how the board boots, only that it is at a U-Boot
+prompt or running Linux. For example, a <a class="icon link reference external" href="https://analogdevicesinc.github.io/pyadi-iio/index.html" target="_blank" title="(in Analog Devices Hardware Python Interfaces v0.0.21)"><span class="xref std std-doc">pyadi-iio</span></a> test needs Linux userspace, but how it is reached is not relevant.
+Instead of driving power, boot mode, and image
+loading in every test, a platform provides a
+<a class="icon link reference external" href="https://labgrid.readthedocs.io/en/latest/usage.html" target="_blank" title="(in labgrid v26.2)"><span class="xref std std-doc">Labgrid strategy</span></a> and a fixture in
+<code class="docutils literal notranslate"><span class="pre">tests/&lt;category&gt;/conftest.py</span></code>. The test declares the state it starts from
+and holds only what it checks:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pytest</span>
+
+
+<span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">state</span><span class="p">(</span><span class="s2">"linux"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_kernel</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="n">adsp</span><span class="p">):</span>
+    <span class="n">release</span> <span class="o">=</span> <span class="n">adsp</span><span class="o">.</span><span class="n">shell</span><span class="o">.</span><span class="n">run_check</span><span class="p">(</span><span class="s2">"uname -r"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="n">release</span> <span class="o">==</span> <span class="n">adsp</span><span class="o">.</span><span class="n">kernel_release</span>
+</pre></div>
+</div>
+<p>The fixture downloads the images for that state before it reserves the board,
+then calls <code class="docutils literal notranslate"><span class="pre">transition(state)</span></code> on the strategy, which brings the board there
+through the states before it. Name the states as Labgrid’s own strategies do,
+for example <code class="docutils literal notranslate"><span class="pre">off</span></code>, <code class="docutils literal notranslate"><span class="pre">uboot</span></code>, and <code class="docutils literal notranslate"><span class="pre">linux</span></code>, so the tests read the same on
+every platform.</p>
+<p>Where each stage comes from, such as JTAG or SPI flash for U-Boot, or HTTP or
+eMMC for Linux, is an attribute of the strategy, not a state of its own. A test
+that needs a different source sets the attribute before the next transition.
+When the board changes state by itself, for example after an installer
+reboots it, the test records the new state with <code class="docutils literal notranslate"><span class="pre">force(state)</span></code>, as in
+Labgrid.</p>
+<p>If the selected board slot lacks a driver the test uses, such as the
+boot-mode switch, the test is skipped as a lab problem before it changes the
+board.</p>
+<p>For a Linux shell, use the <code class="docutils literal notranslate"><span class="pre">ShellDriver</span></code> of the place config, activated on
+first use. A test that talks to Linux on the console itself, such as an
+installer, does not touch it.</p>
+<p><code class="docutils literal notranslate"><span class="pre">tests/adsp/conftest.py</span></code> is an example: the <code class="docutils literal notranslate"><span class="pre">adsp</span></code> fixture yields an
+<code class="docutils literal notranslate"><span class="pre">ADSPStrategy</span></code> with the states <code class="docutils literal notranslate"><span class="pre">off</span></code>, <code class="docutils literal notranslate"><span class="pre">uboot</span></code>, and <code class="docutils literal notranslate"><span class="pre">linux</span></code>, and the
+<code class="docutils literal notranslate"><span class="pre">uboot_source</span></code> and <code class="docutils literal notranslate"><span class="pre">linux_source</span></code> attributes.</p>
+</section>
 </section>
 <section id="use-build-artifacts-when-needed">
 <h2>Use build artifacts when needed<a class="headerlink" href="#use-build-artifacts-when-needed" title="Link to this heading"></a></h2>
@@ -301,10 +357,22 @@ artifact glob (matched against the run’s artifact names) and a file glob
 <code class="docutils literal notranslate"><span class="pre">Images.get</span></code> returns the matching file below the extracted bundle, and
 <code class="docutils literal notranslate"><span class="pre">Images.artifact_path</span></code> returns its resolved path inside that bundle for
 serving it at the same HTTP path.</p>
+<p>A test whose images differ from the rest of its category overrides roles in
+its own <code class="docutils literal notranslate"><span class="pre">config.toml</span></code>. The keys given there replace those of
+<code class="docutils literal notranslate"><span class="pre">artifacts.toml</span></code> for that role, and a new role is added. For example,
+<code class="docutils literal notranslate"><span class="pre">adsp/initramfs-boot</span></code> boots the debug images of a br2-external build instead
+of the bootstrap installer:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[artifacts.</span><span class="s2">"br2-external"</span><span class="k">]</span>
+<span class="n">kernel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"debug/Image"</span><span class="w"> </span><span class="p">}</span>
+<span class="n">rootfs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">artifact</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"*_defconfig"</span><span class="p">,</span><span class="w"> </span><span class="n">file</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"debug/rootfs.cpio.uboot"</span><span class="w"> </span><span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">Images.has(role)</span></code> tells whether the flavor defines a role, without
+downloading.</p>
 <p>For a local run that needs artifacts, provide <code class="docutils literal notranslate"><span class="pre">GITHUB_TOKEN</span></code> and
-<code class="docutils literal notranslate"><span class="pre">workflow_run_url</span></code> as shown in <a class="reference internal" href="run-a-test.html#run-a-test"><span class="std std-ref">Run a test</span></a>. Without a token, <code class="docutils literal notranslate"><span class="pre">Images</span></code>
+<code class="docutils literal notranslate"><span class="pre">workflow_run_url</span></code> as shown in <a class="reference internal" href="../run-a-test/#run-a-test"><span class="std std-ref">Run a test</span></a>. Without a token, <code class="docutils literal notranslate"><span class="pre">Images</span></code>
 falls back to files placed locally by <code class="docutils literal notranslate"><span class="pre">GitHub.download</span></code>; see
-<a class="reference internal" href="run-a-test.html#run-a-test"><span class="std std-ref">Run a test</span></a>.</p>
+<a class="reference internal" href="../run-a-test/#run-a-test"><span class="std std-ref">Run a test</span></a>.</p>
 </section>
 <section id="mix-workflow-artifacts-with-release-assets">
 <h3>Mix workflow artifacts with release assets<a class="headerlink" href="#mix-workflow-artifacts-with-release-assets" title="Link to this heading"></a></h3>
@@ -363,15 +431,15 @@ the test you are working on:</p>
 of board. Avoid <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">tests</span></code> while developing: it can reserve and run many
 boards at once.</p>
 <p>When the local test is reliable, add it to your workflow using
-<a class="reference internal" href="run-tests-in-ci.html#run-tests-in-ci"><span class="std std-ref">Run tests in CI</span></a>.</p>
+<a class="reference internal" href="../run-tests-in-ci/#run-tests-in-ci"><span class="std std-ref">Run tests in CI</span></a>.</p>
 </section>
 <section id="next-steps">
 <h2>Next steps<a class="headerlink" href="#next-steps" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="run-a-test.html#run-a-test"><span class="std std-ref">Run a test</span></a> for local setup and
+<li><p><a class="reference internal" href="../run-a-test/#run-a-test"><span class="std std-ref">Run a test</span></a> for local setup and
 common failures.</p></li>
-<li><p><a class="reference internal" href="integrate-hardware.html#integrate-hardware"><span class="std std-ref">Integrate hardware</span></a> if no compatible board exists.</p></li>
-<li><p><a class="reference internal" href="reference/client-api.html#labgrid-client-repo"><span class="std std-ref">Test API and client reference</span></a> for fuller driver
+<li><p><a class="reference internal" href="../integrate-hardware/#integrate-hardware"><span class="std std-ref">Integrate hardware</span></a> if no compatible board exists.</p></li>
+<li><p><a class="reference internal" href="../reference/client-api/#labgrid-client-repo"><span class="std std-ref">Integrate with the API</span></a> for fuller driver
 examples and CI details.</p></li>
 </ul>
 </section>
@@ -381,8 +449,8 @@ examples and CI details.</p></li>
           </div>
               <div class="related">
                 &nbsp;
-    <a href="run-a-test.html" title="Previous document (Alt+Shift+LeftArrow)" class="prev">Run a test</a>
-    <a href="integrate-hardware.html" title="Next document (Alt+Shift+RightArrow)" class="next">Integrate hardware</a>
+    <a href="../run-a-test/" title="Previous document (Alt+Shift+LeftArrow)" class="prev">Run a test</a>
+    <a href="../integrate-hardware/" title="Next document (Alt+Shift+RightArrow)" class="next">Integrate hardware</a>
               </div>
           
         </div>
