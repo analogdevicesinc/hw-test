@@ -59,4 +59,4 @@ source = "br2-external"
 [sources.br2-external]
 repository = "analogdevicesinc/br2-external"
 backend = "release"
-tag = "2026.02-1.1.1"
+tag = "2026.02-1.2.0"
