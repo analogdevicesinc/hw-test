@@ -1,0 +1,83 @@
+needs = ["sc598", "ezkit"]
+
+[[repository]]
+name = "linux"
+ref = "refs/heads/adsp-6.18.31-y"
+path = '''
+arch/arm64/*
+drivers/*
+include/*
+kernel/*
+mm/*
+fs/*
+tools/testing/selftests/*
+.github/workflows/top-level.yml
+'''
+
+# Collections, run in this order, see hw_tests/kselftest.py.
+# ignore_compatibles: for dt, compatibles of nodes that never bind a driver.
+
+[kselftest.dt]
+ignore_compatibles = ["fixed-partitions"]
+
+[kselftest.rtc]
+timeout = 210
+
+[kselftest.gpio]
+
+[kselftest.cpufreq]
+
+[kselftest.cpu-hotplug]
+
+[kselftest.alsa]
+
+[kselftest.zram]
+
+[kselftest.tty]
+
+[kselftest.timers]
+timeout = 300
+skip = "takes over 25 minutes"
+
+[kselftest.futex]
+timeout = 180
+skip = "without futex/functional in the package, run.sh runs itself until out of memory"
+
+[kselftest.signal]
+
+[kselftest.arm64]
+
+[kselftest.breakpoints]
+exclude.breakpoint_test_arm64 = "hangs the SC598 after its first test"
+exclude.step_after_suspend_test = "suspends the board, nothing wakes it up in the lab"
+
+[kselftest.membarrier]
+
+[kselftest.rseq]
+skip = "takes over 10 minutes"
+
+[kselftest.ptrace]
+
+[kselftest.proc]
+
+[kselftest.vDSO]
+
+[kselftest.pidfd]
+timeout = 120
+
+[kselftest.timens]
+
+[kselftest.mqueue]
+
+[kselftest.exec]
+
+[kselftest.clone3]
+
+[kselftest.kcmp]
+
+[kselftest.rlimits]
+
+[kselftest.size]
+
+[kselftest.watchdog]
+skip = "may reset the board"

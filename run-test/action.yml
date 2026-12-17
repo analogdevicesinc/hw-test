@@ -52,6 +52,24 @@ runs:
         source "$venv/bin/activate"
         pytest --log-level=CONSOLE --log-cli-level=CONSOLE $tests
 
+    - name: Name the reports
+      if: always()
+      id: reports
+      shell: bash
+      env:
+        set: ${{ inputs.set }}
+      run: |
+        # Name the reports
+        [ -d _reports ] || exit 0
+        echo "name=hw-test-reports-$(echo "$set" | sha1sum | cut -c1-8)-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+
+    - name: Store the reports
+      if: always() && steps.reports.outputs.name != ''
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ steps.reports.outputs.name }}
+        path: _reports
+
     - name: Clean-up
       shell: bash
       if: always()

@@ -43,6 +43,9 @@ file = "boot/Image"
 [linux.dtb]
 artifact = "dtb-gcc"
 file = "dtb/arch/*/boot/dts/adi/*.dtb"
+[linux.kselftest]
+artifact = "*_defconfig-gcc-arm64-kselftest"
+file = "kselftest.tar.gz"
 [linux.spl]
 artifact = "*_defconfig*"
 file = "debug/u-boot-spl"
