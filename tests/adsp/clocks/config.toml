@@ -1,0 +1,14 @@
+needs = [
+    ["sc598", "ezkit"]
+]
+
+flavor = "linux"
+
+[[repository]]
+name = "linux"
+ref = "refs/heads/adsp-6.18.31-y"
+path = '''
+drivers/clk/adi/*
+arch/arm/boot/dts/*
+arch/arm64/boot/dts/adi/*
+'''
